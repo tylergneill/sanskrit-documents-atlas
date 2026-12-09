@@ -3,7 +3,7 @@
         parse-scans check-scans changelog snapshot-changelog deltas \
         parse-dump-2020 audit audit-update-about \
         serve serve-snapshot \
-        fetch-metadata fetch-text fetch-whatisnew parse-whatisnew \
+        fetch-metadata fetch-text fetch-whatisnew parse-whatisnew plan-refresh \
         extract-text free-server-port get-server-ip-address
 
 # ============================================================================
@@ -82,6 +82,16 @@ fetch-whatisnew:
 #   make parse-whatisnew
 parse-whatisnew:
 	python -m pipeline.parse_whatisnew $(ARGS)
+
+# The monthly partial refresh's plan -> data/refresh_plan.jsonl. Offline: reads
+# the catalogue, the cache, the parsed change log and the fetch journal, and
+# decides which documents to request (new, logged, a random control sample,
+# dropped). Run after fetch-metadata, fetch-whatisnew --main-only and
+# parse-whatisnew. See pipeline/plan_refresh.py.
+#   make plan-refresh
+#   make plan-refresh ARGS="--control 0"
+plan-refresh:
+	python -m pipeline.plan_refresh $(ARGS)
 
 # fulltext_cache -> data/text_extract/<location>/<stem>.txt, the cached pages
 # with everything but the work's body stripped away. No network; reads the

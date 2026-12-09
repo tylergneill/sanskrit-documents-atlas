@@ -122,66 +122,73 @@ nobody runs.
       batch or small edits. See `whatisnew.md`.
 - [ ] **Monthly partial refresh (stage 2 of `whatisnew`). Due ~2026-12-16,** a
       month after the 2026-11-16 full fetch. Instead of refetching all ~9,950
-      pages, refetch the few hundred that the catalogue diff and the change log
-      say are new or changed: ~110 index requests plus ~100–200 documents,
-      against ~9,950. Keep a full fetch every 6–12 months; the next one is due
-      by 2027-05. Evidence and figures are in `whatisnew.md` ("Refresh
-      strategy").
+      pages, refetch the ones the catalogue and the change log say are new or
+      changed, plus a small random check: ~110 index requests plus a few
+      hundred documents. Keep a full fetch every 6–12 months; the next one is
+      due by 2027-05. The first run is saved as the December 2026 update.
+      Evidence and figures are in `whatisnew.md` ("Refresh strategy").
 
-      **Decide first (Tyler):**
-      - *Refetch semantics.* Today a file in `fulltext_cache/` means "done",
-        so nothing is ever refetched. A refresh must overwrite deliberately.
-        Proposal: before overwriting, move the old page to
-        `data/fulltext_previous/<location>/<stem>.<fetched-date>.html`,
-        following EBS's `fulltext_previous/`, so every refresh stays diffable
-        and nothing is lost to a bad fetch.
-      - *Removals.* A document dropped from the catalogue: leave it in the
-        cache, but out of `build` (the catalogue already gates that), or move
-        it to `fulltext_previous/`? Proposal: move it, so the cache equals
-        the catalogue again.
-      - *Control sample.* Also refetch a random ~100 documents the log did not
-        name, to measure each month what the log misses, instead of relying on
-        the one Aug→Nov measurement. Costs ~100 requests. Proposal: yes,
-        until a few months agree.
+      **Decided (Tyler, 2026-12-09):**
+      - *Refetch semantics.* Before a cached page is overwritten, its old copy
+        moves to `data/fulltext_previous/<location>/<stem>.<fetched-date>.html`.
+        **Very temporary, it exists only for the update:** the run ends with an
+        agent reviewing the strange cases worth confirming with the site
+        admin, with whom there is an open correspondence, and then
+        `fulltext_previous/` is deleted. (This is unlike e-bharatisampat,
+        where there is no such relationship and an archive is kept.)
+      - *Removals.* "Dropped" = cached but not in the new catalogue. The
+        comparison is against the cache, not last month's catalogue, so
+        leftovers are caught too and no old catalogue needs keeping. The log
+        can't be used: it can't see removals and loses a renamed document's
+        history. Each dropped page is requested once and moved out of the
+        cache (into `fulltext_previous/`), so `build` stops serving it. Then:
+        404 = removed; matches a `new` doc_id = moved or renamed; still served
+        but unlisted = an **audit finding** for the site admin. Adding items
+        to the audit for a month or two as a to-do for him is welcome
+        feedback.
+      - *Control sample.* Yes, ~100 random unlogged documents a month, until a
+        few months agree on the log's miss rate. Unlogged changes it finds go
+        to a **new audit finding, "changed without a log entry"**: worded as a
+        sample ("N of 100 sampled documents"), comparing the `id="content"`
+        block only. The admin doesn't aim to log every change, but readers
+        appreciate the signal that a text changed. (Distinct from the
+        existing "Documents missing from the change log", which is documents
+        with no entry at all.)
 
       **Build:**
-      1. Atlas, offline: `pipeline/plan_refresh.py` → `data/refresh_plan.jsonl`.
-         Inputs: the new and previous `catalogue.jsonl`, `whatisnew_events.jsonl`,
-         and a small state file recording the last pass date
-         (`data/refresh_state.json`, written only when a refresh completes).
-         Rows: `{doc_id, reason}`, where `reason` is one of `new` (in
-         catalogue, not cached), `logged` (an event since last pass minus 21
-         days), `pending` (logged, not yet in any listing; carried forward,
-         not fetched), `removed`, or `control`. Case-insensitive log matching
-         as in `build_changelog.load_event_attestations`.
-      2. rivulet: `fetch_fulltext --refetch data/refresh_plan.jsonl`. Same
-         terms and same block-stop rule; journals with `"refetch": reason`;
-         moves the old copy aside per the decision above; skips `pending`.
-         Keep `--refetch` out of the default walk so `make fetch-text`
-         behaves exactly as now.
-      3. Makefile: `plan-refresh`, `fetch-refresh`. One `make refresh`
-         that chains `fetch-metadata` → `fetch-whatisnew --main-only` →
-         `parse-whatisnew` → `plan-refresh` → `fetch-refresh`, then stops
-         before the offline rebuild so the plan can be read first.
-      4. A tiny report in `plan_refresh`: counts per reason, plus the
-         `control` sample's hit rate after the fetch (how many unlogged
-         documents had actually changed). Append that rate to
-         `whatisnew.md`, so the full-fetch interval gets decided from
-         measurements.
+      1. [x] Atlas, offline: `pipeline/plan_refresh.py` (`make plan-refresh`)
+         → `data/refresh_plan.jsonl`. Rows `{doc_id, reason}`, reason one of
+         `new`, `logged`, `control`, `dropped`, `pending`. No state file: the
+         log cutoff is the newest `fetched_at` in `text_fetch_log.jsonl`
+         minus 21 days. Control sample seeded by the cutoff date.
+      2. [ ] rivulet: `fetch_fulltext --refetch data/refresh_plan.jsonl`. Same
+         terms and same block-stop rule; journals with `"refetch": reason`.
+         `logged`/`control`: move the old copy aside, then save the new one.
+         `dropped`: one request, record the status, move the cached copy
+         aside, save nothing. `new`: ordinary fetch. Skip `pending`. Keep
+         `--refetch` out of the default walk so `make fetch-text` behaves
+         exactly as now.
+      3. [ ] Atlas: a small data file of the dropped pages' statuses for the
+         audit to read (it is offline), and the two audit findings above
+         (served-but-unlisted; changed without a log entry).
+      4. [ ] The review step: an agent diffs `fulltext_previous/` against the
+         new pages (content block only), sorts dropped pages, and lists the
+         strange cases for the site admin. Then delete `fulltext_previous/`.
 
-      **Run (next month):** first `make refresh`, then read the plan and
-      the report. Then the usual rebuild: `parse-site parse-listings-site
-      count-sizes extract-text build changelog deltas audit-update-about`, then
+      **Run (December):** `fetch-metadata`, `fetch-whatisnew --main-only`,
+      `parse-whatisnew`, `plan-refresh`; read the plan; fetch; review. Then
+      the usual rebuild: `parse-site parse-listings-site count-sizes
+      extract-text build changelog deltas audit-update-about`, then
       `make data` in sagara-sangama. Before the first run, copy
       `data/fulltext_cache/` to Gaston, as the pre-refresh baseline.
 
       **Watch for:** the log running ahead of the listings (13 days in
       August), which is why the overlap is 21 days. Renames show up as one
-      removal plus one addition, and the renamed document loses its log
-      history, so its start date can regress. Check
-      `log_pulled_back` doesn't drop unexpectedly. Also served-HTML changes
-      like November's Cloudflare front: if many unlogged control documents
-      "change", diff one before believing it.
+      `dropped` plus one `new`, and the renamed document loses its log
+      history, so its start date can regress. Check `log_pulled_back`
+      doesn't drop unexpectedly. Also served-HTML changes like November's
+      Cloudflare front: if many unlogged control documents "change", diff
+      one before believing it.
 - [x] **Two whatisnew audit findings for the site admin.** Done 2026-11-18:
       "Documents missing from the change log" and "Change-log entries for
       documents no longer listed" (split into moves and removals), in

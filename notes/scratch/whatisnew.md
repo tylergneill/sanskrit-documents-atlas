@@ -2,9 +2,10 @@
 
 **Status (2026-11-16):** the Aug→Nov test is done (below). **Dating is built**
 (v0.2.0, `parse_whatisnew` + `build_changelog --attest-events`, figures on the
-About page). **The monthly partial refresh is designed but not built**: it waits
-on a decision about refetch semantics, i.e. overwriting a cached page and
-keeping the previous copy. Keep a full fetch every 6–12 months.
+About page). **The monthly partial refresh's decisions are made (2026-12-09)
+and its plan step is built** (`plan_refresh.py`); the rivulet `--refetch`
+side and the review step are not. See `todo.md`. Keep a full fetch every
+6–12 months.
 
 Pointed out by the site admin. `https://sanskritdocuments.org/whatisnew` is a
 dated event log of additions and updates. If it reliably names what changed,

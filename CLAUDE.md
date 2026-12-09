@@ -242,6 +242,7 @@ slugs. Re-run it whenever `ALIASES` or `mechanical()` changes.
 | `make build` | those three → `docs/data/tree.json`, and stamps `docs/VERSION` |
 | `make parse-dump-2020` | 2020 site mirror → `data/dump2020_inventory.jsonl` (dating input, not a track) |
 | `make parse-whatisnew` | cached change-log pages → `data/whatisnew_events.jsonl` (dating input, no network) |
+| `make plan-refresh` | catalogue + cache + change log → `data/refresh_plan.jsonl`, the monthly partial refresh's request list (no network) |
 | `make changelog` | `Latest update` per document, floored by the 2020 snapshot, the Feb-2025 scrape and the change log → `docs/data/changelog.json` |
 | `make deltas` | the change log alone → `docs/data/deltas.json`, the About page's Deltas section (no network) |
 | `make audit` | all six checks → a report; writes nothing. Entirely offline — no network, no rivulet |
