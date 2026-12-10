@@ -302,7 +302,7 @@ refetch:
    beside it as `<doc_id> @<fetched date>.html`).
 4. Each archived page gets a row in `archive/notes.jsonl` saying what was lost.
 5. Only then is the aside folder deleted and `data/` mirrored to the backup
-   drive (`/Volumes/Gaston/atlases/sanskrit-documents-atlas/data/`).
+   drive, PARABOX (`/Volumes/PARABOX/atlas_data/sanskrit-documents-atlas/data/`).
 
 Additions are not loss, but they belong in the changelog, so check whether the
 change log recorded them.

@@ -187,7 +187,7 @@ nobody runs.
       the usual rebuild: `parse-site parse-listings-site count-sizes
       extract-text build changelog deltas audit-update-about`, then
       `make data` in sagara-sangama. Before the first run, copy
-      `data/fulltext_cache/` to Gaston, as the pre-refresh baseline.
+      `data/fulltext_cache/` to PARABOX, as the pre-refresh baseline.
 
       **Watch for:** the log running ahead of the listings (13 days in
       August), which is why the overlap is 21 days. Renames show up as one
