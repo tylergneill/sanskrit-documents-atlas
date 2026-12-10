@@ -18,28 +18,46 @@ Run it after the networked index steps, so it sees the site as of today:
 
 One row per document, `{"doc_id", "reason", ...}`:
 
-- `new`      in the catalogue, not in the cache. An ordinary first fetch.
+- `new`      listed (see "Two indexes"), not in the cache. An ordinary
+             first fetch.
 - `logged`   cached, and the change log names it on or after the cutoff
              (see below). Refetched; the old copy is moved aside first.
 - `control`  cached, listed, and NOT named by the log: a random sample.
              Refetched like `logged`, so that comparing the two copies shows
              what the log misses. Changes found here go to the audit as
              "changed without a log entry".
-- `dropped`  cached, but no longer in the catalogue. Requested ONCE to see
+- `dropped`  cached, but in neither index any more. Requested ONCE to see
              whether it still resolves, never re-saved over the cache: a 404
              means removed; still served means unlisted (an audit finding for
              the site admin); either way it leaves the cache for the run, so
              the build stops serving it. A matching `new` row may be the same
              text renamed or moved; the review sorts that out, not this.
 - `pending`  the log names it since the cutoff, but it is in neither the
-             catalogue nor the cache. Not fetched: the log can run ahead of
+             index nor the cache. Not fetched: the log can run ahead of
              the listings (13 days in August 2026), so it is reported and
              picked up as `new` once a listing links it.
 
-`new` and `dropped` come from the catalogue alone, because the log cannot see
-removals and loses a renamed document's history. The comparison is against the
-CACHE, not last month's catalogue, so anything left over from earlier passes
-is caught too.
+`new` and `dropped` come from the site's own indexes, never the log, because
+the log cannot see removals and loses a renamed document's history. The
+comparison is against the CACHE, not last month's catalogue, so anything left
+over from earlier passes is caught too.
+
+## Two indexes, not one
+
+"Listed" means linked by the catalogue OR by a folder page. The catalogue is
+built only from the topic listings that returned 200 in this run, so when a
+topic page 404s (10 of 87 did on 2026-12-09), every document listed only there
+falls out of it, and would otherwise read as `dropped` and leave the atlas.
+The folder pages (`metadata_cache/locations/doc_*.html`, fetched in the same
+run) are the site's own index of each real directory, and in August the two
+indexes agreed exactly (9781 documents, symmetric difference zero). So a
+document counts as dropped only when BOTH indexes have lost it, and one the
+folder page still links is planned as usual.
+
+The report prints how many listed documents only the folder pages vouched for:
+that is the size of the hole the failed topic pages left in the catalogue.
+A folder page older than the catalogue by more than a day was not refreshed
+by this run, so it is skipped rather than trusted.
 
 ## The cutoff
 
@@ -66,7 +84,9 @@ from collections import Counter
 from pathlib import Path
 
 from pipeline.config import (CATALOGUE_PATH, DATA_DIR, FULLTEXT_CACHE_DIR,
-                             TEXT_LOG_PATH, WHATISNEW_EVENTS_PATH)
+                             LOCATION_CACHE_DIR, TEXT_LOG_PATH,
+                             WHATISNEW_EVENTS_PATH)
+from pipeline.parse_index import doc_id_of, docpage_links, strip_nav
 from pipeline.parse_whatisnew import id_resolver
 
 REFRESH_PLAN_PATH = DATA_DIR / "refresh_plan.jsonl"
@@ -94,6 +114,28 @@ def catalogue_doc_ids(path: Path) -> set[str]:
         raise SystemExit(f"missing {path}; run `make fetch-metadata` first")
     with path.open(encoding="utf-8") as handle:
         return {json.loads(line)["doc_id"] for line in handle if line.strip()}
+
+
+def folder_doc_ids(locations: Path, catalogue: Path) -> tuple[set[str], list[str]]:
+    """doc_ids linked by the cached folder pages, and the pages skipped as stale.
+
+    Parsed exactly as rivulet's fetcher and `build_catalogue` parse a listing
+    (`strip_nav`, then `docpage_links`), so the two indexes are comparable.
+    A page whose mtime is more than a day older than the catalogue's was not
+    rewritten by this run (it 404'd, or the run stopped early) and is skipped.
+    """
+    if not locations.is_dir():
+        return set(), []
+    cutoff = catalogue.stat().st_mtime - 86400
+    found: set[str] = set()
+    stale: list[str] = []
+    for page in sorted(locations.glob("*.html")):
+        if page.stat().st_mtime < cutoff:
+            stale.append(page.stem)
+            continue
+        body = page.read_text(encoding="utf-8", errors="replace")
+        found.update(doc_id_of(href) for href in docpage_links(strip_nav(body)))
+    return found, stale
 
 
 def last_fetch_date(path: Path) -> datetime.date:
@@ -163,6 +205,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--catalogue", type=Path, default=CATALOGUE_PATH)
     parser.add_argument("--cache", type=Path, default=FULLTEXT_CACHE_DIR)
+    parser.add_argument("--locations", type=Path, default=LOCATION_CACHE_DIR)
     parser.add_argument("--events", type=Path, default=WHATISNEW_EVENTS_PATH)
     parser.add_argument("--fetch-log", type=Path, default=TEXT_LOG_PATH)
     parser.add_argument("--overlap-days", type=int, default=21)
@@ -172,7 +215,9 @@ def main() -> None:
     args = parser.parse_args()
 
     cached = cached_doc_ids(args.cache)
-    listed = catalogue_doc_ids(args.catalogue)
+    catalogued = catalogue_doc_ids(args.catalogue)
+    in_folders, stale = folder_doc_ids(args.locations, args.catalogue)
+    listed = catalogued | in_folders
     last = last_fetch_date(args.fetch_log)
     cutoff = last - datetime.timedelta(days=args.overlap_days)
     resolved, unresolved = logged_since(args.events, cutoff, cached | listed)
@@ -189,7 +234,12 @@ def main() -> None:
 
     counts = Counter(r["reason"] for r in rows)
     requests = sum(counts[r] for r in ("new", "logged", "control", "dropped"))
-    print(f"cached {len(cached)}, listed {len(listed)}")
+    print(f"cached {len(cached)}, listed {len(listed)} "
+          f"(catalogue {len(catalogued)}, folder pages {len(in_folders)}; "
+          f"{len(in_folders - catalogued)} only on folder pages)")
+    if stale:
+        print(f"  skipped {len(stale)} folder pages older than the catalogue: "
+              f"{', '.join(stale)}")
     print(f"last fetch {last}, log read from {cutoff} "
           f"({args.overlap_days}-day overlap)")
     for reason in REASONS:

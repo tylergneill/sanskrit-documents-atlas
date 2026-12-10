@@ -158,7 +158,9 @@ nobody runs.
       **Build:**
       1. [x] Atlas, offline: `pipeline/plan_refresh.py` (`make plan-refresh`)
          → `data/refresh_plan.jsonl`. Rows `{doc_id, reason}`, reason one of
-         `new`, `logged`, `control`, `dropped`, `pending`. No state file: the
+         `new`, `logged`, `control`, `dropped`, `pending`. "Listed" is the
+         catalogue OR the folder pages, because a topic page that 404s drops
+         its documents from the catalogue (rivulet builds it from 200s only). No state file: the
          log cutoff is the newest `fetched_at` in `text_fetch_log.jsonl`
          minus 21 days. Control sample seeded by the cutoff date.
       2. [ ] rivulet: `fetch_fulltext --refetch data/refresh_plan.jsonl`. Same
@@ -169,8 +171,13 @@ nobody runs.
          `--refetch` out of the default walk so `make fetch-text` behaves
          exactly as now.
       3. [ ] Atlas: a small data file of the dropped pages' statuses for the
-         audit to read (it is offline), and the two audit findings above
-         (served-but-unlisted; changed without a log entry).
+         audit to read (it is offline), and three audit findings:
+         served-but-unlisted; changed without a log entry; and **topic pages
+         the sitemap links that 404**, read from `metadata_fetch_log.jsonl`
+         (rivulet logs `slug` + `status` per page). On 2026-12-09, 10 of 87
+         topic pages 404'd, `adhyatmaramayana` among them, a page that existed
+         in November. Find out whether they were renamed or retired before
+         writing the finding.
       4. [ ] The review step: an agent diffs `fulltext_previous/` against the
          new pages (content block only), sorts dropped pages, and lists the
          strange cases for the site admin. Then delete `fulltext_previous/`.
