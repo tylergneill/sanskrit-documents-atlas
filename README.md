@@ -39,6 +39,19 @@ installed") with an explanation rather than half-running:
   sanskritdocuments.org).
 - `make extract-text` — cached pages stripped to the work's body.
 
+## monthly refresh
+
+Between full fetches, a monthly pass requests only what changed. In order:
+
+    make fetch-metadata                       # networked: today's index
+    make fetch-whatisnew ARGS="--main-only"   # networked: today's change log
+    make parse-whatisnew                      # offline
+    make plan-refresh                         # offline -> data/refresh_plan.jsonl
+
+`plan-refresh` reads whatever those three left on disk, so run alone it plans
+from the previous month's copies. The fetch step that consumes the plan
+(rivulet `--refetch`) is not built yet; see `notes/scratch/todo.md`.
+
 ## building and serving
 
 If `data/` is already populated, the rest of the pipeline runs offline and the

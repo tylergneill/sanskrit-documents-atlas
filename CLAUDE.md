@@ -413,7 +413,7 @@ See `notes/scratch/whatisnew.md`.
 2026-11-18, `make deltas`). It deliberately ignores the dating above, so it
 reads as the site's own record, regrouped. The corpus only supplies titles and
 links. Where the log falls short belongs in Data Quality, not in Deltas.
-After a monthly refresh, run `fetch-whatisnew`, `parse-whatisnew` and `deltas`.
+A monthly refresh starts `fetch-metadata`, `fetch-whatisnew --main-only`, `parse-whatisnew`, `plan-refresh` (README, "monthly refresh"); `deltas` comes in the rebuild after it.
 
 **It is two-track like `build`**, and became so on 2026-08-19 — the 2026-08-18
 split covered the tree and missed this. Until then the published curve was the
