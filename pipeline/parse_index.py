@@ -21,7 +21,13 @@ it makes.
 import re
 
 SITE_BASE = "https://sanskritdocuments.org"
-SITEMAP_URL = f"{SITE_BASE}/sitemap/"
+# The page that names the topic listings. Still called SITEMAP_URL because
+# rivulet's fetch_metadata imports it by that name, but since 2026-12-15 it is
+# the Sanskrit category index, not `/sitemap/`: the site's admin renamed five
+# topics (gurudev -> gurudeva, subhaashita -> subhashita, ...) and updated
+# `/sanskrit/` but not `/sitemap/`, whose old links now 404. He named
+# `/sanskrit/` as the list to follow.
+SITEMAP_URL = f"{SITE_BASE}/sanskrit/"
 
 USER_AGENT = (
     "sanskrit-documents-atlas/0.1 (+https://github.com/tylergneill/"
@@ -88,13 +94,25 @@ def decode_cf_emails(page: str) -> str:
 
 
 def subpage_links(page: str) -> dict[str, str]:
-    """Sitemap -> {slug: url} for every `sanskrit/<topic>/` listing."""
+    """Topic index -> {slug: url} for every `sanskrit/<topic>/` listing.
+
+    Takes relative links (as `/sitemap/` wrote them) and the site's own
+    absolute ones (as every page has written them since 2026-12-15). Skips the
+    bare `sanskrit/` index itself and its `sanskrit/doc_*/` aliases, which
+    duplicate the folder pages rather than name topics.
+    """
     links = {}
     for href in HREF_RE.findall(page):
-        clean = href.lstrip("/")
-        if clean.startswith("sanskrit/"):
-            slug = clean.replace("/", "_").strip("_")
-            links[slug] = f"{SITE_BASE}/{clean}"
+        site = SITE_PREFIX_RE.match(href)
+        clean = (href[site.end():] if site else href).lstrip("/")
+        clean = clean.split("?")[0].split("#")[0]
+        if not clean.startswith("sanskrit/"):
+            continue
+        topic = clean[len("sanskrit/"):].strip("/")
+        if not topic or topic.startswith("doc_"):
+            continue
+        slug = clean.replace("/", "_").strip("_")
+        links[slug] = f"{SITE_BASE}/{clean}"
     return links
 
 

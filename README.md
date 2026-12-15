@@ -29,7 +29,7 @@ corpus from scratch, and that is deliberate** — the acquisition code is the
 only meaningful way to get the data, so these targets exit 2 ("machinery not
 installed") with an explanation rather than half-running:
 
-- `make fetch-metadata` — sitemap, location pages and category listings →
+- `make fetch-metadata` — topic index (`/sanskrit/`), location pages and category listings →
   `data/metadata_cache/` and `data/catalogue.jsonl`. ~100 requests. Run first:
   the catalogue it writes *is* the scrape list the next target walks.
 - `make fetch-text` — one request per catalogued document → raw docpage HTML in

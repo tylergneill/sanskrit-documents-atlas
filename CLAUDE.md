@@ -248,7 +248,7 @@ slugs. Re-run it whenever `ALIASES` or `mechanical()` changes.
 | `make audit` | all six checks → a report; writes nothing. Entirely offline — no network, no rivulet |
 | `make audit-update-about` | ...and rewrite the About page's audit region and every `data-stat` figure |
 | `make serve` | serve `docs/` on :8003 |
-| `make fetch-metadata` | **networked, needs rivulet** — tier 1: sitemap + 87 listings + 20 locations → `data/metadata_cache/{listings,locations}/` + `catalogue.jsonl`. ~108 requests |
+| `make fetch-metadata` | **networked, needs rivulet** — tier 1: topic index (`/sanskrit/`, formerly `/sitemap/`) + ~87 listings + 20 locations → `data/metadata_cache/{listings,locations}/` + `catalogue.jsonl`. ~108 requests |
 | `make fetch-text` | **networked, needs rivulet** — tier 2: every document in the catalogue → `data/fulltext_cache/<location>/<stem>.html`. ~9781 requests, ~5.4h |
 | `make fetch-whatisnew` | **networked, needs rivulet** — the site's change log, main page + yearly archives → `data/metadata_cache/whatisnew/`. ~6 requests, always refetched |
 

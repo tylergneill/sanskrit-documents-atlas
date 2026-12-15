@@ -29,6 +29,13 @@ The `doc_z_misc_*` folders are catch-alls — the `z_` prefix sorts them last �
 and have no topic page of their own, though their texts do appear on topic
 pages (`doc_z_misc_shankara` texts under `/sanskrit/shankaracharya/`).
 
+**`/sanskrit/` is the topic list, not `/sitemap/`.** On 2026-12-15 the site's
+admin renamed five topics (adhyatmaramayana → adhyatmaramayanam, gurudev →
+gurudeva, pancharatna → pancharatnam, subhaashita → subhashita, venkateshwara →
+venkateshvara) and updated `/sanskrit/`, his per-language category page, but
+not `/sitemap/`, whose old links 404. He named `/sanskrit/` as the list to
+follow, so `SITEMAP_URL` points there now.
+
 ## URL and server behavior
 
 **A bare folder path is a rendered page, not an Apache autoindex.**
