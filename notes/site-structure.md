@@ -62,6 +62,14 @@ documents under every topic. `parse_index.strip_nav()` is the shared cut,
 used by both the offline and networked halves — it stayed in this repo when
 fetching moved out to rivulet, precisely because the offline parsers need it.
 
+**Membership is the entry link, not every document link.** Each entry's own
+link carries `title="<name>"`; cross-references inside its parentheses (a
+nAmAvalI's `stotra` pointer) carry none. Up to 2026-11 entry links were also
+relative and cross-references absolute, and the parser used that. On
+2026-12-15 the site made every link absolute (one listing: 0 relative, 6398
+absolute), and every topic page parsed as "0 docs" until `docpage_links`
+switched to the `title` test.
+
 **The list is generated; the prose around it is not.** A folder page's document
 list is machine-built — real alphabetical order by Devanāgarī title, never
 leaving its own folder, never missing an entry. The trailing prose is

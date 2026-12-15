@@ -31,6 +31,14 @@ USER_AGENT = (
 
 HREF_RE = re.compile(r'<a[^>]+href="([^"]+)"', re.IGNORECASE)
 
+# `docpage_links` reads whole `<a …>` tags rather than bare hrefs, because it
+# needs the `title` attribute to tell an entry's own link from a cross-reference.
+A_TAG_RE = re.compile(r"<a\b[^>]*>", re.IGNORECASE)
+TAG_HREF_RE = re.compile(r'\bhref="([^"]+)"', re.IGNORECASE)
+TAG_TITLE_RE = re.compile(r'\btitle="[^"]*\S[^"]*"', re.IGNORECASE)
+# The site's own absolute links; anything after this prefix is a site path.
+SITE_PREFIX_RE = re.compile(r"https?://(www\.)?sanskritdocuments\.org/", re.IGNORECASE)
+
 # Every listing repeats the site's dropdown menu inside <nav>, and that menu
 # links documents directly (`/doc_z_misc_major_works/brahma_suutra.html` is in
 # all 87). Those links are navigation, not membership.
@@ -93,21 +101,43 @@ def subpage_links(page: str) -> dict[str, str]:
 def docpage_links(page: str) -> list[str]:
     """A listing -> the `/doc_*/*.html` documents it points at.
 
+    Returned in relative form (`/doc_shiva/foo.html`) whichever way the page
+    wrote them, so `doc_id_of` and every caller see one shape.
+
     The `Z`->`z` replacement and the `otherlang` exclusion are carried over
     verbatim from the original scrape; without them the live set and the
     snapshot's would differ for reasons that are ours, not the site's.
     """
     found = []
-    for href in HREF_RE.findall(page):
-        # Relative hrefs only, deliberately. A listing's absolute document
-        # links (`https://sanskritdocuments.org/doc_…`, ~2400 in 2026-11) are
-        # cross-references inside another document's entry -- a nAmAvalI's
-        # "(stotram, nAmAvalI)" pointer to its companion -- not membership.
-        # Accepting them was tried 2026-11-16: 567 documents gained topics
-        # they are not on, and 42 cross-reference targets that no listing
-        # includes (many wrong-folder or typo links) entered the catalogue.
-        if not href.startswith("/doc_"):
+    for tag in A_TAG_RE.findall(page):
+        href_match = TAG_HREF_RE.search(tag)
+        if not href_match:
             continue
+        href = href_match.group(1)
+        # Two link shapes count as membership:
+        #
+        # - **Relative** (`/doc_shiva/foo.html`): how every entry was written
+        #   up to the 2026-11 fetch. Accepted as before, so older cached pages
+        #   parse exactly as they did.
+        # - **Absolute with a `title`**: from 2026-12-15 the site writes every
+        #   link absolute (a Shiva listing had 0 relative, 6398 absolute). An
+        #   entry's own link still carries `title="<name>"`; a cross-reference
+        #   inside another entry's parentheses -- a nAmAvalI's
+        #   `(Scan, <a href=…>stotra</a>)` pointer to its companion -- does not.
+        #
+        # Absolute links WITHOUT a title stay out. Accepting every absolute link
+        # was tried 2026-11-16: 567 documents gained topics they are not on, and
+        # 42 cross-reference targets that no listing includes (many
+        # wrong-folder or typo links) entered the catalogue.
+        if href.startswith("/doc_"):
+            pass
+        else:
+            site = SITE_PREFIX_RE.match(href)
+            if not site or not TAG_TITLE_RE.search(tag):
+                continue
+            href = "/" + href[site.end():]
+            if not href.startswith("/doc_"):
+                continue
         if not href.split("?")[0].endswith(".html"):
             continue
         if "otherlang" in href:
