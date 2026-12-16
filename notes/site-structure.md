@@ -54,8 +54,12 @@ Directory", no `?C=N;O=D` sort links).
   (An earlier reading of this note drew that conclusion; it was wrong.)
 
 **The three home-page dropdowns are views, not partitions.** वर्ग (by
-category), देव (by deity), and मुख्य ग्रन्थ (Major Sanskrit Works) overlap and
-resolve to the same set of topic pages the sitemap lists. मुख्य ग्रन्थ is
+category), देव (by deity), and मुख्य ग्रन्थ (Major Sanskrit Works) overlap.
+They never matched the sitemap: on 2026-11-04 they linked 131 topic pages
+against the sitemap's 87 (85 in both; the menus added the author pages and
+some count-based ones). On 2026-12-16 they link 168, all but two of them also
+on `/sanskrit/` (305), which is now the full list; the two exceptions,
+`adhyatmaramayana` and `pancharatna`, are old names that 404. मुख्य ग्रन्थ is
 heterogeneous — categories, individual works and authors together — and two of
 its entries **leave the `/sanskrit/` namespace**: `brahmasutra` goes to
 `/doc_z_misc_major_works/brahma_suutra.html`, and इतिहास points at
