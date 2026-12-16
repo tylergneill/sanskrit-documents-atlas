@@ -189,6 +189,13 @@ ALIASES = {
     "adhyAtmarAmAyaNa": "adhyatmaramayanam",
     "shivarahasya": "shivarahasyam",
     "pancharatna": "pancharatnam",
+    # Two more same-work pairs, checked against the 2026-12 topic pages:
+    # all 14 `devibhagavatam` docs and both `devIbhAgavata` docs are on
+    # /sanskrit/devibhagavatapuranam/, and 14 of the 15 `shrimadbhagavatam`
+    # docs are on /sanskrit/bhagavatapuranam/.
+    "devibhagavatam": "devibhagavatapuranam",
+    "devIbhAgavata": "devibhagavatapuranam",
+    "shrimadbhagavatam": "bhagavatapuranam",
     "venkateshwara": "venkateshvara",
     "stavAmRRitalaharI": "stavamritalahari",
     "vAngIpuram-narasinhAchArya": "vangipuram-narasimhacharya",
