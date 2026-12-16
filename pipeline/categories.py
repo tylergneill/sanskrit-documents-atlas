@@ -196,6 +196,11 @@ ALIASES = {
     "devibhagavatam": "devibhagavatapuranam",
     "devIbhAgavata": "devibhagavatapuranam",
     "shrimadbhagavatam": "bhagavatapuranam",
+    # Single-document variants whose one document the site lists on the
+    # slug's page: `ShaTka` on /sanskrit/shatkam/, `AgneyapurANa` (the Agni
+    # Purana's other name) on /sanskrit/agnipuranam/.
+    "ShaTka": "shatkam",
+    "AgneyapurANa": "agnipuranam",
     "venkateshwara": "venkateshvara",
     "stavAmRRitalaharI": "stavamritalahari",
     "vAngIpuram-narasinhAchArya": "vangipuram-narasimhacharya",
