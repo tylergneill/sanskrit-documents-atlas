@@ -19,7 +19,7 @@ each document in exactly one `Location` (its directory: doc_shiva, doc_veda,
 are real navigational axes, so both are emitted as sibling branches of the root:
 
     by folder -- the canonical placement, one document in exactly one node
-    by topic  -- the site's own 87 topic pages, a document on each that lists it
+    by topic  -- the site's own topic pages, a document on each that lists it
 
 Only "by folder" is counted in `all_stats`; the topic branch re-reaches
 the same documents and would double-count. Each branch's own nodes carry
@@ -295,7 +295,7 @@ def build_by_location(records: list[dict], sizes: dict,
 
 def build_by_listing(records: list[dict], sizes: dict,
                      listings: list[dict]) -> dict:
-    """The site's own 87 browsable pages.
+    """The site's own browsable topic pages (87 until 2026-12, then ~300).
 
     Between the two extremes: `Location` is canonical but singular, and
     `Category` is multi-valued but uncontrolled free text. The listing pages are

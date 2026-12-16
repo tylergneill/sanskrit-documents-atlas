@@ -285,7 +285,7 @@ def find_missing_documents(documents, catalogue, listings=()):
     and among the few findings it could see without our help.
 
     **Both indexes carry every one.** The site publishes two independent ones --
-    20 location pages (`/doc_shiva/`) and 87 listing pages
+    folder pages (`/doc_shiva/`) and its topic pages
     (`/sanskrit/shiva/`) -- and all 25 dead links appear on both, which is
     consistent with the two agreeing exactly on all 9781 documents they name.
     So this is not one stale index shadowing a corrected one; the rot is shared.
@@ -450,23 +450,20 @@ def find_dead_scans(scans, liveness):
 def find_suppressed_listings(listings):
     """Listing pages this Atlas does not show, because the site duplicates them.
 
-    Two kinds, both decided in `parse_listings.dedupe_aliases` and recorded on
-    the surviving row rather than re-derived here -- the suppression and the
-    finding must never be able to disagree:
+    One kind, decided in `parse_listings.dedupe_aliases` and recorded on the
+    surviving row rather than re-derived here -- the suppression and the
+    finding must never be able to disagree: **the same page at two
+    addresses**, same heading and same documents. Since the site's 2026-12
+    renaming that is `/sanskrit/purana/` and `/sanskrit/puranam/`.
 
-    - a **byte-identical copy**: `/sanskrit/vishhnu/` returns the
-      `/sanskrit/vishnu/` page, same bytes, two URLs.
-    - a **strict subset**: `/sanskrit/giitaa/` lists 135 documents, all of them
-      among `/sanskrit/gita/`'s 138 and in the same order.
+    Rendering both put a row in the tree that told a reader nothing and
+    double-counted its documents in the axis total. Suppressing silently would
+    be worse, though: an Atlas showing fewer pages than the site's topic index
+    owes the reader the names it left out.
 
-    Rendering either put a row in the tree that told a reader nothing and
-    double-counted its documents in the axis total. Suppressing them silently
-    would be worse, though: an Atlas showing 85 pages where the site's sitemap
-    says 87 owes the reader those two names.
-
-    Kept slugs are the saner spelling where the site offers a choice -- `vishnu`
-    over `vishhnu`, `gita` over `giitaa`, `shh`/`ii` being the site's own
-    invention rather than any transliteration scheme.
+    Pages that merely overlap -- an author and his one collection -- are NOT
+    suppressed; see `dedupe_aliases`. Until 2026-12 they were, as was the
+    snapshot's `giitaa`/`gita` pair.
     """
     items = []
     for row in listings:
@@ -532,7 +529,7 @@ def find_unlisted_log_entries(events, catalogue):
     """Change-log entries naming a document the site no longer lists.
 
     "Listed" is the site's own indexes: every document linked from its 20
-    folder pages and 87 topic pages. A logged document on none of them was
+    folder pages and topic pages. A logged document on none of them was
     removed, or moved -- the log keeps a moved document's old entries under
     its old path. A stem that is still listed in another folder is reported as
     a likely move, with where it went.
@@ -797,8 +794,8 @@ def intro_stats(documents, listings, catalogue, sizes, scans, liveness,
     # ...and NAME them. Two prose stats rather than one tag per slug, so the
     # contract holds however many aliases the site grows: each is a rendered
     # phrase, already formatted (`_fmt` passes a str through), and the pair is
-    # ordered the same way so "giitaa and vishhnu" lines up with "gita and
-    # vishnu" read in the same order.
+    # ordered the same way so the aliases line up with the slugs kept for
+    # them (`purana` with `puranam`).
     suppressed = findings["suppressed"]["items"]
     stats["topic_pages_suppressed_names"] = _and_list(
         f"/sanskrit/{i['alias']}/" for i in suppressed)
@@ -839,8 +836,8 @@ def intro_stats(documents, listings, catalogue, sizes, scans, liveness,
         for tag in doc.get("categories") or []:
             tags[tag] += 1
     # Every slug the SITE publishes, suppressed ones included -- the suppression
-    # of `/sanskrit/vishhnu/` and `/sanskrit/giitaa/` is our display decision
-    # about topic pages, not a fact about the site's vocabulary.
+    # of `/sanskrit/purana/` is our display decision about topic pages, not a
+    # fact about the site's vocabulary.
     slugs = {row["slug"] for row in listings}
     for row in listings:
         slugs.update(row.get("aliases") or [])

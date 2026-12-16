@@ -78,8 +78,9 @@ SCAN_LIVENESS_PATH = DATA_DIR / "scan_liveness.jsonl"
 
 # Site-derived, in two tiers that mirror how the site is shaped.
 #
-# TIER 1 -- metadata: the sitemap, the 87 topic listings it links and the 20
-# location pages. Cheap (~108 requests), and the ONLY thing that says what
+# TIER 1 -- metadata: the topic index (`/sanskrit/`), the topic pages it links
+# (305 since the site's 2026-12 renaming, 87 before) and the folder pages.
+# Cheap (~330 requests), and the ONLY thing that says what
 # documents exist, so it is what the full scrape list is built from.
 #
 # Two subdirectories because they are two different kinds of page that happen

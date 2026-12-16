@@ -6,7 +6,7 @@ carrying its `doc_id`, its URL, and which topic pages name it. It is written by
 made it the one artifact in `data/` that could not be recovered from a cache
 already on disk. This closes that gap.
 
-**It is a pure function of `data/metadata_cache/listings/`**, the 87 pages that
+**It is a pure function of `data/metadata_cache/listings/`**, the topic pages that
 walk already saved. Rebuilding costs no requests, needs no rivulet, and takes
 about a second, so a lost or truncated catalogue is a local repair rather than
 a ~108-request refetch of pages we are holding unchanged.
@@ -20,7 +20,7 @@ parsing is imported, never reimplemented -- if the two disagreed, the scrape
 list would drift from what the fetchers believe the site holds.
 
 **The nav is cut first**, via `strip_nav`. The site's dropdown menu is repeated
-verbatim on all 87 listings and links documents directly, so parsing a whole
+verbatim on every listing and links documents directly, so parsing a whole
 page files every one of those documents under every topic.
 
 What this does NOT rebuild is the `locations/` corroboration pass, which
