@@ -84,13 +84,13 @@ SCAN_LIVENESS_PATH = DATA_DIR / "scan_liveness.jsonl"
 # documents exist, so it is what the full scrape list is built from.
 #
 # Two subdirectories because they are two different kinds of page that happen
-# to be fetched together: `listings/` holds the sitemap's `sanskrit/<topic>/`
+# to be fetched together: `topics/` holds the `sanskrit/<topic>/`
 # pages, `locations/` the `/doc_*/` directory indexes. Keeping them
 # apart means a reparse can tell which tier a cached file came from without
 # re-deriving it from the URL.
 METADATA_CACHE_DIR = DATA_DIR / "metadata_cache"
 LOCATION_CACHE_DIR = METADATA_CACHE_DIR / "locations"
-LISTING_CACHE_DIR = METADATA_CACHE_DIR / "listings"
+TOPIC_CACHE_DIR = METADATA_CACHE_DIR / "topics"
 METADATA_LOG_PATH = DATA_DIR / "metadata_fetch_log.jsonl"
 CATALOGUE_PATH = DATA_DIR / "catalogue.jsonl"
 

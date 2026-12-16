@@ -6,7 +6,7 @@ carrying its `doc_id`, its URL, and which topic pages name it. It is written by
 made it the one artifact in `data/` that could not be recovered from a cache
 already on disk. This closes that gap.
 
-**It is a pure function of `data/metadata_cache/listings/`**, the topic pages that
+**It is a pure function of `data/metadata_cache/topics/`**, the topic pages that
 walk already saved. Rebuilding costs no requests, needs no rivulet, and takes
 about a second, so a lost or truncated catalogue is a local repair rather than
 a ~108-request refetch of pages we are holding unchanged.
@@ -44,10 +44,10 @@ def build(cache_dir=METADATA_CACHE_DIR):
     committed to nothing, but a stable order makes a diff against a freshly
     fetched catalogue mean something.
     """
-    listings_dir = cache_dir / "listings"
+    listings_dir = cache_dir / "topics"
     if not listings_dir.is_dir():
         raise SystemExit(
-            f"no cached listings at {listings_dir}\n"
+            f"no cached topic pages at {listings_dir}\n"
             f"  run `make fetch-metadata` once to populate the cache")
 
     documents = {}

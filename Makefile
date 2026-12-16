@@ -53,7 +53,7 @@ recount:
 # User-Agent.
 
 # TIER 1 -- metadata. Sitemap + 87 topic listings + 20 location pages ->
-# data/metadata_cache/{listings,locations}/ and data/catalogue.jsonl. ~108
+# data/metadata_cache/{topics,locations}/ and data/catalogue.jsonl. ~108
 # requests, and the thing to run first: the catalogue it emits IS the scrape
 # list tier 2 walks. NOT resumable or cached: every run refetches the whole
 # index and rewrites the catalogue.
@@ -167,13 +167,13 @@ parse-site:
 # The 87 tier-1 listing pages -> data/site_listings.jsonl. The live pages, not
 # the snapshot's copies of them.
 parse-listings-site:
-	python -m pipeline.parse_listings --listing-dir data/metadata_cache/listings --out data/site_listings.jsonl --inventory data/site_inventory.jsonl --report
+	python -m pipeline.parse_listings --listing-dir data/metadata_cache/topics --out data/site_listings.jsonl --inventory data/site_inventory.jsonl --report
 
 # The cached listings -> data/catalogue.jsonl, the scrape list. NO NETWORK.
 #
 # `fetch-metadata` writes this too, as a side effect of its walk -- but that
 # costs ~108 requests and needs rivulet, and every page it would re-request is
-# already sitting in data/metadata_cache/listings/. Use this to repair a lost
+# already sitting in data/metadata_cache/topics/. Use this to repair a lost
 # or truncated catalogue; use `fetch-metadata` when you actually want to see
 # what the site says today.
 build-catalogue:
