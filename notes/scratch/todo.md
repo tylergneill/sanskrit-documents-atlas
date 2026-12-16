@@ -182,12 +182,11 @@ nobody runs.
          new pages (content block only), sorts dropped pages, and lists the
          strange cases for the site admin. Then delete `fulltext_previous/`.
 
-      **Run (December):** `fetch-metadata`, `fetch-whatisnew --main-only`,
-      `parse-whatisnew`, `plan-refresh`; read the plan; fetch; review. Then
-      the usual rebuild: `parse-site parse-listings-site count-sizes
-      extract-text build changelog deltas audit-update-about`, then
-      `make data` in sagara-sangama. Before the first run, copy
-      `data/fulltext_cache/` to PARABOX, as the pre-refresh baseline.
+      **Run:** `make monthly` (index, change log, plan, `--refresh` fetch,
+      `make rebuild`), then `make data` in sagara-sangama, then the review
+      (step 4), then sync to PARABOX. No separate pre-refresh backup: every
+      replaced or dropped page is kept in `data/fulltext_previous/` until the
+      review.
 
       **Watch for:** the log running ahead of the listings (13 days in
       August), which is why the overlap is 21 days. Renames show up as one

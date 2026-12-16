@@ -4,6 +4,7 @@
         parse-dump-2020 audit audit-update-about \
         serve serve-snapshot \
         fetch-metadata fetch-text fetch-whatisnew parse-whatisnew plan-refresh \
+        rebuild monthly \
         extract-text free-server-port get-server-ip-address
 
 # ============================================================================
@@ -92,6 +93,34 @@ parse-whatisnew:
 #   make plan-refresh ARGS="--control 0"
 plan-refresh:
 	python -m pipeline.plan_refresh $(ARGS)
+
+# Everything offline after a fetch, in dependency order: the three parses,
+# then the tree, changelog, deltas and About page. `extract-text` is last
+# because it alone needs rivulet; without it the run stops there with exit 2,
+# after everything that matters to the published atlas has been written.
+rebuild:
+	$(MAKE) parse-site
+	$(MAKE) parse-listings-site
+	$(MAKE) count-sizes
+	$(MAKE) build
+	$(MAKE) changelog
+	$(MAKE) deltas
+	$(MAKE) audit-update-about
+	$(MAKE) extract-text
+
+# The whole monthly partial refresh, networked. One target so the order is
+# fixed: `plan-refresh` must run immediately before the refresh, because its
+# change-log cutoff is the newest fetch in the journal, and any other
+# `fetch-text` in between moves it forward (2026-12-16). Sequential sub-makes,
+# not prerequisites, so `-j` cannot reorder them. Not included: `make data` in
+# sagara-sangama, and the review of data/fulltext_previous/ (todo.md).
+monthly:
+	$(MAKE) fetch-metadata
+	$(MAKE) fetch-whatisnew ARGS="--main-only"
+	$(MAKE) parse-whatisnew
+	$(MAKE) plan-refresh
+	$(MAKE) fetch-text ARGS="--refresh"
+	$(MAKE) rebuild
 
 # fulltext_cache -> data/text_extract/<location>/<stem>.txt, the cached pages
 # with everything but the work's body stripped away. No network; reads the

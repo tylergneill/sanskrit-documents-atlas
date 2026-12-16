@@ -41,13 +41,23 @@ installed") with an explanation rather than half-running:
 
 ## monthly refresh
 
-Between full fetches, a monthly pass requests only what changed. In order:
+Between full fetches, a monthly pass requests only what changed:
+
+    make monthly
+
+which runs, in this order:
 
     make fetch-metadata                       # networked: today's index
     make fetch-whatisnew ARGS="--main-only"   # networked: today's change log
     make parse-whatisnew                      # offline
     make plan-refresh                         # offline -> data/refresh_plan.jsonl
     make fetch-text ARGS="--refresh"          # networked: walks the plan (rivulet)
+    make rebuild                              # offline: parses, tree, changelog,
+                                              # deltas, About page, extract-text
+
+Then, by hand: `make data` in sagara-sangama; the review of
+`data/fulltext_previous/` (see `notes/scratch/todo.md`), after which that
+folder is deleted; commit `docs/`; sync `data/` to PARABOX.
 
 `plan-refresh` reads whatever those three left on disk, so run alone it plans
 from the previous month's copies. `--refresh` reads `data/refresh_plan.jsonl`
