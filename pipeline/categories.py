@@ -236,6 +236,28 @@ def build_key(slugs: set[str]):
     return key
 
 
+# The site's 2026-12 retagging ran `hanumAna` onto the tag before it with no
+# comma on some 22 Hanuman documents (`stotrahanumAna`, `dvAdashahanumAna`,
+# `Ananda-tIrthahanumAna`, ... 15 spellings). No real tag ends this way, so a
+# value with `hanumAna` glued to its end is split back into its two tags.
+GLUED_SUFFIX = "hanumAna"
+
+
 def split(raw: str) -> list[str]:
-    """The raw field -> its individual values."""
-    return [v.strip() for v in raw.split(",") if v.strip()]
+    """The raw field -> its individual values.
+
+    Values are comma-separated. A value that ends in `GLUED_SUFFIX` with
+    something before it is two tags missing their comma, and comes back as
+    both (`stotrahanumAna` -> `stotra`, `hanumAna`); `normalize_categories`
+    later drops the duplicate where the document also carries `hanumana`.
+    """
+    values = []
+    for value in (v.strip() for v in raw.split(",")):
+        if not value:
+            continue
+        stem = value[:-len(GLUED_SUFFIX)]
+        if value.endswith(GLUED_SUFFIX) and stem.strip():
+            values += [stem.strip(), GLUED_SUFFIX]
+        else:
+            values.append(value)
+    return values
