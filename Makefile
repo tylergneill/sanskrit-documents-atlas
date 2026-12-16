@@ -102,11 +102,11 @@ rebuild:
 	$(MAKE) parse-site
 	$(MAKE) parse-listings-site
 	$(MAKE) count-sizes
+	$(MAKE) extract-text
 	$(MAKE) build
 	$(MAKE) changelog
 	$(MAKE) deltas
 	$(MAKE) audit-update-about
-	$(MAKE) extract-text
 
 # The whole monthly partial refresh, networked. One target so the order is
 # fixed: `plan-refresh` must run immediately before the refresh, because its
