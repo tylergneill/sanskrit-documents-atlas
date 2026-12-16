@@ -1651,9 +1651,9 @@ def main():
         "unlogged": find_unlogged_documents(documents, log_events, ceiling),
         "unlisted_log": find_unlisted_log_entries(log_events, catalogue),
     }
-    # The scrape date, from the journal `build_tree` stamps
-    # `__content_version__` from -- so the About page and the topbar cannot
-    # disagree about when the corpus was taken.
+    # The newest fetch in the journal `build_tree` stamps
+    # `__content_version__` from. Not the same date: the topbar shows the
+    # oldest current fetch, by which every text had been fetched.
     stats = intro_stats(documents, listings, catalogue, sizes, scans,
                         liveness, findings, ceiling.date().isoformat())
 

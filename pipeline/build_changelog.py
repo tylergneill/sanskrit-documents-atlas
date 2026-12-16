@@ -110,8 +110,10 @@ def month_number(name: str) -> int | None:
 def corpus_date(log_path: Path) -> datetime:
     """The newest `fetched_at` in the fetch journal -- when our corpus was taken.
 
-    Same source `build_tree` stamps `__content_version__` from, so the ceiling
-    here and the date in the topbar cannot drift apart. Falls back to now when
+    The same journal `build_tree` stamps `__content_version__` from, but not
+    the same date: that one is the OLDEST current fetch (when every text had
+    been fetched), this the newest (the latest a document's date can be).
+    Falls back to now when
     the journal is absent, which only happens on a corpus nothing fetched.
     """
     newest = ""

@@ -62,7 +62,7 @@ by this run, so it is skipped rather than trusted.
 ## The cutoff
 
 The log is read from the newest `fetched_at` in `text_fetch_log.jsonl`
-(the same date `build` stamps as `__content_version__`) minus
+(not `__content_version__`, which is the oldest current fetch) minus
 `--overlap-days` (default 21). The overlap covers two things: a fetch that ran
 over several days or was resumed (the November one started on the 6th), and
 the log dating an event before the page was actually replaced. Erring early
