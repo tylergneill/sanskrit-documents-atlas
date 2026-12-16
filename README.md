@@ -47,10 +47,18 @@ Between full fetches, a monthly pass requests only what changed. In order:
     make fetch-whatisnew ARGS="--main-only"   # networked: today's change log
     make parse-whatisnew                      # offline
     make plan-refresh                         # offline -> data/refresh_plan.jsonl
+    make fetch-text ARGS="--refresh"          # networked: walks the plan (rivulet)
 
 `plan-refresh` reads whatever those three left on disk, so run alone it plans
-from the previous month's copies. The fetch step that consumes the plan
-(rivulet `--refetch`) is not built yet; see `notes/scratch/todo.md`.
+from the previous month's copies. `--refresh` reads `data/refresh_plan.jsonl`
+by default; replaced and dropped pages move to `data/fulltext_previous/`
+for the review, and rerunning it resumes the same plan. Add `--dry-run` to
+check a plan against the cache without requesting anything.
+
+**Run `plan-refresh` right before the refresh, not after any other
+`fetch-text`.** Its change-log cutoff is the newest fetch in
+`text_fetch_log.jsonl` minus 21 days, so a plain `make fetch-text` in between
+moves the cutoff forward and the plan misses the log entries before it.
 
 ## building and serving
 

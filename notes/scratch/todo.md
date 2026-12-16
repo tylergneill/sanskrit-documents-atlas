@@ -163,12 +163,12 @@ nobody runs.
          its documents from the catalogue (rivulet builds it from 200s only). No state file: the
          log cutoff is the newest `fetched_at` in `text_fetch_log.jsonl`
          minus 21 days. Control sample seeded by the cutoff date.
-      2. [ ] rivulet: `fetch_fulltext --refetch data/refresh_plan.jsonl`. Same
+      2. [x] rivulet: `fetch_fulltext --refresh` (reads `data/refresh_plan.jsonl`). Same
          terms and same block-stop rule; journals with `"refetch": reason`.
          `logged`/`control`: move the old copy aside, then save the new one.
          `dropped`: one request, record the status, move the cached copy
          aside, save nothing. `new`: ordinary fetch. Skip `pending`. Keep
-         `--refetch` out of the default walk so `make fetch-text` behaves
+         `--refresh` out of the default walk so `make fetch-text` behaves
          exactly as now.
       3. [ ] Atlas: a small data file of the dropped pages' statuses for the
          audit to read (it is offline), and three audit findings:

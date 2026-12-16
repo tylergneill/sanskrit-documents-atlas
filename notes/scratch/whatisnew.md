@@ -3,8 +3,8 @@
 **Status (2026-11-16):** the Aug→Nov test is done (below). **Dating is built**
 (v0.2.0, `parse_whatisnew` + `build_changelog --attest-events`, figures on the
 About page). **The monthly partial refresh's decisions are made (2026-12-09)
-and its plan step is built** (`plan_refresh.py`); the rivulet `--refetch`
-side and the review step are not. See `todo.md`. Keep a full fetch every
+and its plan step is built** (`plan_refresh.py`); the rivulet `--refresh`
+side is built (branch `skt-docs-dec-2026-refresh`); the review step is not. See `todo.md`. Keep a full fetch every
 6–12 months.
 
 Pointed out by the site admin. `https://sanskritdocuments.org/whatisnew` is a

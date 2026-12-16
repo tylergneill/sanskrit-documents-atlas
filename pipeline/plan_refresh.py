@@ -4,7 +4,7 @@ A full fetch is ~9,950 requests and ~5.5 h. Between full fetches (every 6-12
 months), a monthly pass requests only what the site's own records say moved,
 plus a small random check on how much those records miss. This module decides
 what that is. **It is offline and writes only the plan**: the fetching is
-rivulet's (`fetch_fulltext --refetch data/refresh_plan.jsonl`), and nothing
+rivulet's (`make fetch-text ARGS="--refresh"`), and nothing
 here touches `fulltext_cache/`.
 
 Run it after the networked index steps, so it sees the site as of today:
