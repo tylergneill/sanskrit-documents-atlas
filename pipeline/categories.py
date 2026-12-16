@@ -188,6 +188,7 @@ ALIASES = {
     "viShNupurANa": "vishnupuranam",
     "adhyAtmarAmAyaNa": "adhyatmaramayanam",
     "shivarahasya": "shivarahasyam",
+    "pancharatna": "pancharatnam",
     "venkateshwara": "venkateshvara",
     "stavAmRRitalaharI": "stavamritalahari",
     "vAngIpuram-narasinhAchArya": "vangipuram-narasimhacharya",
