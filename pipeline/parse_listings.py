@@ -173,7 +173,7 @@ def collect(subroot: Path) -> list[dict]:
 
     Takes the directory directly, because the topic pages exist twice: the
     snapshot's 87 in `subpage_html_dls/`, and today's in
-    `data/metadata_cache/listings/` from our own tier-1 fetch (305 linked
+    `data/metadata_cache/topics/` from our own tier-1 fetch (305 linked
     since the site's 2026-12 renaming, of which those that answered are
     cached). Filenames and markup match, so one parser serves both.
 
@@ -235,7 +235,7 @@ def main() -> None:
     parser.add_argument("--snapshot")
     parser.add_argument("--listing-dir", type=Path,
                         help="parse this listing directory instead of the "
-                             "snapshot's (e.g. data/metadata_cache/listings)")
+                             "snapshot's (e.g. data/metadata_cache/topics)")
     parser.add_argument("--out", type=Path, default=LISTINGS_PATH)
     parser.add_argument("--inventory", type=Path, default=None)
     parser.add_argument("--report", action="store_true")

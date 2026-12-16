@@ -248,7 +248,7 @@ slugs. Re-run it whenever `ALIASES` or `mechanical()` changes.
 | `make audit` | all six checks → a report; writes nothing. Entirely offline — no network, no rivulet |
 | `make audit-update-about` | ...and rewrite the About page's audit region and every `data-stat` figure |
 | `make serve` | serve `docs/` on :8003 |
-| `make fetch-metadata` | **networked, needs rivulet** — tier 1: topic index (`/sanskrit/`, formerly `/sitemap/`) + ~87 listings + 20 locations → `data/metadata_cache/{listings,locations}/` + `catalogue.jsonl`. ~108 requests |
+| `make fetch-metadata` | **networked, needs rivulet** — tier 1: topic index (`/sanskrit/`, formerly `/sitemap/`) + ~87 listings + 20 locations → `data/metadata_cache/{topics,locations}/` + `catalogue.jsonl`. ~108 requests |
 | `make fetch-text` | **networked, needs rivulet** — tier 2: every document in the catalogue → `data/fulltext_cache/<location>/<stem>.html`. ~9781 requests, ~5.4h |
 | `make fetch-whatisnew` | **networked, needs rivulet** — the site's change log, main page + yearly archives → `data/metadata_cache/whatisnew/`. ~6 requests, always refetched |
 
@@ -318,7 +318,7 @@ Everything else — `catalogue.jsonl`, `snapshot_inventory.jsonl`,
 plus the snapshot, and is cheaper to regenerate than to copy.
 
 **`catalogue.jsonl` included: `make build-catalogue` rebuilds it from
-`metadata_cache/listings/` with no network.** It is *also* written by
+`metadata_cache/topics/` with no network.** It is *also* written by
 `fetch_metadata`, as a side effect of the tier-1 walk, and for a long time that
 was the only thing that wrote it — so a truncated catalogue looked like it
 needed a ~108-request refetch of 87 pages already on disk. It does not. Reach

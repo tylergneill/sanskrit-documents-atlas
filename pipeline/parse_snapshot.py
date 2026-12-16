@@ -23,7 +23,7 @@ from pipeline.categories import split as split_categories
 from pipeline.parse_index import SITE_BASE, decode_cf_emails
 from pipeline.parse_listings import ALIAS_SURVIVORS
 from pipeline.config import (DOCPAGE_DIRNAME, INVENTORY_PATH,
-                             LISTING_CACHE_DIR, snapshot_root)
+                             TOPIC_CACHE_DIR, snapshot_root)
 
 # The `% Field : value` lines inside <pre class="inf">. Values run to EOL and a
 # few carry embedded HTML (Indexextra holds <a> links), so this keeps the raw
@@ -368,13 +368,13 @@ def parse_page(path: Path, location: str) -> dict:
 def listing_slugs() -> set[str]:
     """The `/sanskrit/<slug>/` topic names, from the cached listing pages.
 
-    Reads LISTING_CACHE_DIR from config. It used to hardcode
+    Reads TOPIC_CACHE_DIR from config. It used to hardcode
     `data/listing_cache`, a directory that has never existed -- the pages live
-    in `data/metadata_cache/listings` -- so this silently returned an empty set
+    in `data/metadata_cache/topics` -- so this silently returned an empty set
     and every parse ran with categories unnormalized, warning as it went.
     """
     return {p.stem.removeprefix("sanskrit_")
-            for p in LISTING_CACHE_DIR.glob("sanskrit_*.html")}
+            for p in TOPIC_CACHE_DIR.glob("sanskrit_*.html")}
 
 
 def canonical_spellings(records: list[dict], slugs: set[str]) -> dict[str, str]:
