@@ -100,9 +100,15 @@ def subpage_links(page: str) -> dict[str, str]:
     absolute ones (as every page has written them since 2026-12-15). Skips the
     bare `sanskrit/` index itself and its `sanskrit/doc_*/` aliases, which
     duplicate the folder pages rather than name topics.
+
+    The `<nav>` menu is cut first, as for listings. On `/sanskrit/` it still
+    links topics the site has since renamed or dropped (`adhyatmaramayana`,
+    `pancharatna`, both 404 on 2026-12-16), so reading it would put dead pages
+    on the scrape list. `/sitemap/` had no topic links in its menu, which is
+    why this did not matter until the index moved.
     """
     links = {}
-    for href in HREF_RE.findall(page):
+    for href in HREF_RE.findall(strip_nav(page)):
         site = SITE_PREFIX_RE.match(href)
         clean = (href[site.end():] if site else href).lstrip("/")
         clean = clean.split("?")[0].split("#")[0]
