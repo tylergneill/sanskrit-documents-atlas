@@ -87,6 +87,7 @@ from pipeline.config import (CATALOGUE_PATH, DATA_DIR, FULLTEXT_CACHE_DIR,
                              LOCATION_CACHE_DIR, TEXT_LOG_PATH,
                              WHATISNEW_EVENTS_PATH)
 from pipeline.parse_index import doc_id_of, docpage_links, strip_nav
+from pipeline.parse_snapshot import CASE_SUFFIX_RE
 from pipeline.parse_whatisnew import id_resolver
 
 REFRESH_PLAN_PATH = DATA_DIR / "refresh_plan.jsonl"
@@ -101,10 +102,16 @@ def cached_doc_ids(cache: Path) -> set[str]:
     Same layout `parse_snapshot --docroot` walks: one folder per location,
     one `.html` per document. `.part` files (an interrupted write) are not
     `.html` and so are not counted as cached.
+
+    The `~<hash>` suffix is stripped: `fetch_text` adds it to the 34 pages
+    whose ids collide when case is folded (`gurvaShTakam`/`gurvashtakam`), so
+    it belongs to the file, not the document -- the same rule
+    `parse_snapshot` applies. Keeping it made all 17 pairs read as 34
+    `dropped` plus 34 `new` on 2026-12-16.
     """
     if not cache.is_dir():
         raise SystemExit(f"no cache at {cache}; nothing to refresh against")
-    return {f"{loc.name}/{page.stem}"
+    return {f"{loc.name}/{CASE_SUFFIX_RE.sub('', page.stem)}"
             for loc in cache.iterdir() if loc.is_dir()
             for page in loc.glob("*.html")}
 
