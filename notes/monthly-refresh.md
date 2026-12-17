@@ -96,6 +96,12 @@ admin. A dropped page is sorted by what its one request answered:
 - **still served**: unlisted, which is an **audit finding** for the admin.
   Audit items that stay up for a month or two as a to-do for the admin are welcome.
 
+What the review raises: only what makes a published number wrong, or drops
+or breaks real texts. The December 2026 refresh had one such case: five
+documents dropped because their topic links point into misspelled folders
+(see "Watch for"). Everything else goes in `notes/scratch/todo.md` as one
+line, without discussion, and does not hold up the PR.
+
 ## Watch for
 
 - **The log runs ahead of the listings** (13 days in August 2026). That's why
