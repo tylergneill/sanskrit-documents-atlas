@@ -87,11 +87,12 @@ nobody runs.
       documents are `doc_devii/durgAstotram7`,
       `doc_devii/jnAnadIpavimarshinI`, `doc_upanishhat/AdishrIvidyopaniShat1`,
       `doc_upanishhat/IshAvAsyopanishadshAnkarabhAShya` and
-      `doc_upanishhat/kenopaniShadshAnkarabhAShya`. Their only copies are in
-      `fulltext_previous/`. Three things to do: move them back into the cache
-      and `make rebuild`; teach `plan_refresh` to resolve a folder by case
-      before calling a document `new` or `dropped`; and report the broken
-      links (on `devi`, `pushpashrivatsan`, `bhashya`, `dashamahavidya` and
+      `doc_upanishhat/kenopaniShadshAnkarabhAShya`. They have been moved
+      back into the cache and rebuilt (2026-12-17). The audit already counts
+      their broken links under "listed but not served". Still to do: teach
+      `plan_refresh` to resolve a folder by case before calling a document
+      `new` or `dropped`, or the next refresh drops them again; and report
+      the broken links (on `devi`, `pushpashrivatsan`, `bhashya`, `dashamahavidya` and
       `lakshmi`) to the site admin. See `../monthly-refresh.md`.
 - [ ] **Review the December 2026 refresh.** Diff `data/fulltext_previous/`
       against the new pages (content block only), sort the dropped pages, list
