@@ -131,8 +131,11 @@ def main() -> None:
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     written = 0
+    # Write beside the real file and swap it in only when complete, so a run
+    # stopped part-way leaves the previous sizes intact, not a half file.
+    partial = args.out.with_name(args.out.name + ".partial")
     with ProcessPoolExecutor(max_workers=args.workers) as pool, \
-            args.out.open("w", encoding="utf-8") as handle:
+            partial.open("w", encoding="utf-8") as handle:
         for doc_id, stats in tqdm(
             pool.map(measure, jobs, chunksize=32),
             total=len(jobs),
@@ -142,6 +145,7 @@ def main() -> None:
                 json.dumps({"doc_id": doc_id, **stats}, ensure_ascii=False) + "\n"
             )
             written += 1
+    partial.replace(args.out)
 
     print(f"measured: {written}/{len(jobs)}")
     print(f"wrote:    {args.out}")
