@@ -20,7 +20,7 @@ from pathlib import Path
 
 from pipeline.categories import build_key as build_category_key
 from pipeline.categories import split as split_categories
-from pipeline.parse_index import SITE_BASE, decode_cf_emails
+from pipeline.parse_index import SITE_BASE, decode_cf_emails, is_other_language
 from pipeline.parse_listings import ALIAS_SURVIVORS
 from pipeline.config import (DOCPAGE_DIRNAME, INVENTORY_PATH,
                              TOPIC_CACHE_DIR, snapshot_root)
@@ -374,7 +374,8 @@ def listing_slugs() -> set[str]:
     and every parse ran with categories unnormalized, warning as it went.
     """
     return {p.stem.removeprefix("sanskrit_")
-            for p in TOPIC_CACHE_DIR.glob("sanskrit_*.html")}
+            for p in TOPIC_CACHE_DIR.glob("sanskrit_*.html")
+            if not is_other_language(p)}
 
 
 def canonical_spellings(records: list[dict], slugs: set[str]) -> dict[str, str]:

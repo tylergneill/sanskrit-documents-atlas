@@ -40,7 +40,7 @@ from pathlib import Path
 
 from pipeline.config import (TOPIC_CACHE_DIR, LOCATION_CACHE_DIR,
                              SCANS_PATH, SCANS_REJECTED_PATH)
-from pipeline.parse_index import strip_nav
+from pipeline.parse_index import is_other_language, strip_nav
 
 LI = re.compile(r"<li\b.*?</li>", re.S | re.I)
 ANCHOR = re.compile(r'<a\b[^>]*href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', re.S | re.I)
@@ -273,7 +273,8 @@ def main() -> None:
         if not directory.exists():
             raise SystemExit(
                 f"missing {directory}; run `make fetch-metadata` first.")
-        paths.extend(sorted(directory.glob("*.html")))
+        paths.extend(sorted(p for p in directory.glob("*.html")
+                            if not is_other_language(p)))
 
     kept, rejected = harvest(paths)
     write(args.out, kept)

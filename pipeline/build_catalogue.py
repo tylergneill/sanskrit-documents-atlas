@@ -34,7 +34,7 @@ import json
 
 from pipeline.config import CATALOGUE_PATH, METADATA_CACHE_DIR
 from pipeline.parse_index import (SITE_BASE, doc_id_of, docpage_links,
-                                  strip_nav)
+                                  is_other_language, strip_nav)
 
 
 def build(cache_dir=METADATA_CACHE_DIR):
@@ -51,7 +51,8 @@ def build(cache_dir=METADATA_CACHE_DIR):
             f"  run `make fetch-metadata` once to populate the cache")
 
     documents = {}
-    pages = sorted(listings_dir.glob("*.html"))
+    pages = sorted(p for p in listings_dir.glob("*.html")
+                   if not is_other_language(p))
     for path in pages:
         slug = path.stem
         # Same cut as the fetcher, same reason -- see the module docstring.

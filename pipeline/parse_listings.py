@@ -26,7 +26,9 @@ from collections import Counter
 from pathlib import Path
 
 from pipeline.config import LISTINGS_PATH, SUBPAGE_DIRNAME, snapshot_root
-from pipeline.parse_index import docpage_links, doc_id_of, strip_nav
+from pipeline.parse_index import (
+    docpage_links, doc_id_of, is_other_language, strip_nav,
+)
 
 # The listing pages carry no <title>; the visible name is this heading. Read
 # only to detect the site serving one page at two URLs -- NOT used as the node's
@@ -182,7 +184,10 @@ def collect(subroot: Path) -> list[dict]:
     """
     if not subroot.is_dir():
         raise SystemExit(f"not a directory: {subroot}")
-    records = [parse_listing(p) for p in sorted(subroot.glob("sanskrit_*.html"))]
+    # `OTHER_LANGUAGE_TOPICS` are no longer fetched, but an older cache may
+    # still hold them.
+    records = [parse_listing(p) for p in sorted(subroot.glob("sanskrit_*.html"))
+               if not is_other_language(p)]
     kept, _ = dedupe_aliases(records)
     return kept
 

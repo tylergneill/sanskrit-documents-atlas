@@ -35,6 +35,19 @@ USER_AGENT = (
     "reading the public category index to build a browsable atlas"
 )
 
+# Topic pages that are not Sanskrit: `/sanskrit/hindi/` and `/sanskrit/marathi/`
+# (on the index since the site's 2026-12 renaming) list only the site's
+# `otherlang` documents, which `docpage_links` already leaves out, so they
+# reach us as empty pages. They are not topics of this collection, so they
+# are neither fetched nor read from an older cache.
+OTHER_LANGUAGE_TOPICS = {"hindi", "marathi"}
+
+
+def is_other_language(path) -> bool:
+    """True for a cached topic page (`sanskrit_<topic>.html`) of one of the
+    `OTHER_LANGUAGE_TOPICS`, so readers of an older cache can skip it."""
+    return path.stem.removeprefix("sanskrit_") in OTHER_LANGUAGE_TOPICS
+
 HREF_RE = re.compile(r'<a[^>]+href="([^"]+)"', re.IGNORECASE)
 
 # `docpage_links` reads whole `<a …>` tags rather than bare hrefs, because it
@@ -98,8 +111,9 @@ def subpage_links(page: str) -> dict[str, str]:
 
     Takes relative links (as `/sitemap/` wrote them) and the site's own
     absolute ones (as every page has written them since 2026-12-15). Skips the
-    bare `sanskrit/` index itself and its `sanskrit/doc_*/` aliases, which
-    duplicate the folder pages rather than name topics.
+    bare `sanskrit/` index itself, its `sanskrit/doc_*/` aliases, which
+    duplicate the folder pages rather than name topics, and the
+    `OTHER_LANGUAGE_TOPICS`.
 
     The `<nav>` menu is cut first, as for listings. On `/sanskrit/` it still
     links topics the site has since renamed or dropped (`adhyatmaramayana`,
@@ -115,7 +129,7 @@ def subpage_links(page: str) -> dict[str, str]:
         if not clean.startswith("sanskrit/"):
             continue
         topic = clean[len("sanskrit/"):].strip("/")
-        if not topic or topic.startswith("doc_"):
+        if not topic or topic.startswith("doc_") or topic in OTHER_LANGUAGE_TOPICS:
             continue
         slug = clean.replace("/", "_").strip("_")
         links[slug] = f"{SITE_BASE}/{clean}"
