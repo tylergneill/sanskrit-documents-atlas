@@ -80,6 +80,19 @@ nobody runs.
         linked 19 dead topic pages on 2026-12-16 (`adhyatmaramayana`, which
         existed in November, among them). Find out whether they were renamed
         or retired before writing the finding.
+- [ ] **Five documents were wrongly dropped in the December 2026 refresh.**
+      Topic pages now link them under the folder in the wrong case
+      (`doc_devI/`, `doc_upaniShat/`), and those addresses 404. The old
+      addresses still serve them, and no folder page lists them. The
+      documents are `doc_devii/durgAstotram7`,
+      `doc_devii/jnAnadIpavimarshinI`, `doc_upanishhat/AdishrIvidyopaniShat1`,
+      `doc_upanishhat/IshAvAsyopanishadshAnkarabhAShya` and
+      `doc_upanishhat/kenopaniShadshAnkarabhAShya`. Their only copies are in
+      `fulltext_previous/`. Three things to do: move them back into the cache
+      and `make rebuild`; teach `plan_refresh` to resolve a folder by case
+      before calling a document `new` or `dropped`; and report the broken
+      links (on `devi`, `pushpashrivatsan`, `bhashya`, `dashamahavidya` and
+      `lakshmi`) to the site admin. See `../monthly-refresh.md`.
 - [ ] **Review the December 2026 refresh.** Diff `data/fulltext_previous/`
       against the new pages (content block only), sort the dropped pages, list
       the strange cases for the site admin, then delete `fulltext_previous/`.
