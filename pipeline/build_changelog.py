@@ -20,7 +20,7 @@ This module defaults to OUR fetch; `build_snapshot_changelog` is the thin
 wrapper that points it at the earlier Feb-2025 scrape and writes its own
 file.
 
-    changelog           site_inventory + site_sizes  -> changelog.json           9756 docs
+    changelog           site_inventory + site_sizes  -> changelog.json           our latest fetch
     snapshot-changelog  snapshot_* equivalents       -> snapshot_changelog.json  8547 docs
 
 Until 2026-08-19 there was only one track and it read the snapshot, so the

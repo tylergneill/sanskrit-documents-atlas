@@ -62,7 +62,7 @@ fetch-metadata:
 	python -m pipeline.fetch_metadata $(ARGS)
 
 # TIER 2 -- content. One request per document in the catalogue -> raw docpage
-# HTML in data/fulltext_cache/<location>/<stem>.html. ~9781 requests, ~5.4h at
+# HTML in data/fulltext_cache/<location>/<stem>.html. ~10,000 requests, ~5.5h at
 # the 2s delay. Resumable: a cached document is never refetched.
 #   make fetch-text
 #   make fetch-text ARGS="--limit 100"       # bounded first run
@@ -156,12 +156,12 @@ check-scans:
 # ============================================================================
 # GROUP 2b -- the REAL track, from our own fetch.
 # ============================================================================
-# The site-derived twins of group 1, reading data/fulltext_cache/ (9756
-# documents, fetched 2026-08-11..15) instead of the snapshot. Same parsers --
+# The site-derived twins of group 1, reading data/fulltext_cache/ (our latest
+# fetch, refreshed monthly) instead of the snapshot. Same parsers --
 # the page format is identical between the two corpora -- pointed at a
 # different docroot and writing `site_*` files. No network.
 
-# fulltext_cache -> data/site_inventory.jsonl (9756 documents).
+# fulltext_cache -> data/site_inventory.jsonl.
 parse-site:
 	python -m pipeline.parse_snapshot --docroot data/fulltext_cache --out data/site_inventory.jsonl --report
 
@@ -220,7 +220,7 @@ audit-update-about:
 # GROUP 3 -- build and serve the site.
 # ============================================================================
 
-# Build docs/data/tree.json from OUR OWN fetch -- 9756 documents. Requires
+# Build docs/data/tree.json from OUR OWN fetch. Requires
 # `parse-site`, `parse-listings-site` and `count-sizes`, and errors telling you
 # which is missing. Quick (~2s); touches no source text.
 #
@@ -247,7 +247,7 @@ parse-dump-2020:
 	python -m pipeline.parse_dump_2020 $(ARGS)
 
 # Build docs/data/changelog.json from each document's own `Latest update`,
-# bucketed by MONTH -- OUR OWN fetch, 9756 documents. Needs `parse-site` and
+# bucketed by MONTH -- OUR OWN fetch. Needs `parse-site` and
 # `count-sizes`. The upper bucket is capped at the newest `fetched_at` in
 # text_fetch_log.jsonl, the same date `build` stamps as __content_version__.
 # Local only, no network.
@@ -304,7 +304,7 @@ serve:
 	cd docs && python ../serve_docs.py $(ARGS)
 
 # Same server, but serving the snapshot tree at the frontend's tree.json URL --
-# 8547 Feb-2025 documents instead of our 9756. A serve-time choice only: both
+# 8547 Feb-2025 documents instead of our latest fetch. A serve-time choice only: both
 # builders always write their own file, and the frontend asks for the same path
 # either way.
 serve-snapshot:

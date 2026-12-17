@@ -1,8 +1,8 @@
 """Stage 2b: OUR OWN fetch -> docs/data/tree.json.
 
 Reads `site_inventory.jsonl` + `site_sizes.jsonl`, both parsed from
-`data/fulltext_cache/` -- the 9756 documents of the 2026-08-11..15 tier-2
-fetch. **This is the real build track.** The earlier Feb-2025 scrape has
+`data/fulltext_cache/` -- our latest tier-2 fetch, kept current by the
+monthly refresh. **This is the real build track.** The earlier Feb-2025 scrape has
 its own builder (`build_snapshot_tree.py` -> `snapshot_tree.json`) and the two
 are never combined; which one the frontend gets is a serve-time choice.
 

@@ -122,8 +122,8 @@ SNAPSHOT_TREE_PATH = DOCS_DATA_DIR / "snapshot_tree.json"
 
 # The thirty-year growth curve, bucketed by each document's own `Latest
 # update`. Two tracks like the tree above, and for the same reason: the
-# snapshot's is 8547 documents ending in Feb 2025, ours is 9756 ending
-# whenever the fetch ran. Only the real one is published.
+# snapshot's is 8547 documents ending in Feb 2025, ours is our latest
+# fetch, ending whenever it ran. Only the real one is published.
 CHANGELOG_PATH = DOCS_DATA_DIR / "changelog.json"
 SNAPSHOT_CHANGELOG_PATH = DOCS_DATA_DIR / "snapshot_changelog.json"
 DELTAS_PATH = DOCS_DATA_DIR / "deltas.json"
