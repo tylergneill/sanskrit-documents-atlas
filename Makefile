@@ -95,9 +95,10 @@ plan-refresh:
 	python -m pipeline.plan_refresh $(ARGS)
 
 # Everything offline after a fetch, in dependency order: the three parses,
-# then the tree, changelog, deltas and About page. `extract-text` is last
-# because it alone needs rivulet; without it the run stops there with exit 2,
-# after everything that matters to the published atlas has been written.
+# `extract-text`, then the tree, changelog, deltas and About page.
+# `extract-text` comes before `build` because the tree records which documents
+# have extracted text on disk. It alone needs rivulet; without it the run stops
+# there with exit 2, before `build`.
 rebuild:
 	$(MAKE) parse-site
 	$(MAKE) parse-listings-site

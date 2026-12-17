@@ -111,11 +111,9 @@ nobody runs.
         works only because the Makefile passes `--docroot`/`--out`
         explicitly. Retiring means flipping those defaults to the site paths.
         That's the part with real risk; the rest is deletion.
-      - **Already dead here.** `snapshot-tree` and `snapshot-changelog` can't
-        run on this machine: `snapshot_listings.jsonl` and
-        `snapshot_sizes.jsonl` aren't in `data/`. Neither output exists in
-        `docs/data/`. `serve-snapshot` (`serve_docs.py --snapshot`) serves a
-        file that isn't there.
+      - **Not built.** Neither `snapshot-tree`'s nor `snapshot-changelog`'s
+        output exists in `docs/data/`, so `serve-snapshot`
+        (`serve_docs.py --snapshot`) serves a file that isn't there.
       - **Nothing outside this repo** refers to any of it (sagara-sangama
         and rivulet checked).
       - The About page names the Feb-2025 scrape as a dating source. That

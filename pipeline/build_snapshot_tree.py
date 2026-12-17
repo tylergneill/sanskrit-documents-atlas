@@ -13,10 +13,10 @@ choice (`make serve-snapshot`), never a build-time one. The two corpora differ:
     build            9756 documents, our 2026-08 fetch
     snapshot-tree    8547 documents, an earlier Feb-2025 scrape
 
-The snapshot is smaller, older, and not ours. It survives only as a
-cross-check -- being able to diff what changed in 18 months -- and goes away
-with the rest of the snapshot track once that comparison is done
-(`notes/scratch/todo.md`).
+The snapshot is smaller and older. Its one remaining use is as a dating
+input (`data/snapshot_inventory.jsonl`); the 18-month diff it was once kept for
+is not being done. Retiring this track is an open item in
+`notes/scratch/todo.md`.
 
 Everything here is `build_tree`'s logic with different defaults; no builder
 code is duplicated, so a fix to one is a fix to both.
