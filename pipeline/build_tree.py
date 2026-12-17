@@ -1,8 +1,8 @@
 """Stage 2b: OUR OWN fetch -> docs/data/tree.json.
 
 Reads `site_inventory.jsonl` + `site_sizes.jsonl`, both parsed from
-`data/fulltext_cache/` -- the 9756 documents of the 2026-08-11..15 tier-2
-fetch. **This is the real build track.** The earlier Feb-2025 scrape has
+`data/fulltext_cache/` -- our latest tier-2 fetch, kept current by the
+monthly refresh. **This is the real build track.** The earlier Feb-2025 scrape has
 its own builder (`build_snapshot_tree.py` -> `snapshot_tree.json`) and the two
 are never combined; which one the frontend gets is a serve-time choice.
 
@@ -19,7 +19,7 @@ each document in exactly one `Location` (its directory: doc_shiva, doc_veda,
 are real navigational axes, so both are emitted as sibling branches of the root:
 
     by folder -- the canonical placement, one document in exactly one node
-    by topic  -- the site's own 87 topic pages, a document on each that lists it
+    by topic  -- the site's own topic pages, a document on each that lists it
 
 Only "by folder" is counted in `all_stats`; the topic branch re-reaches
 the same documents and would double-count. Each branch's own nodes carry
@@ -295,7 +295,7 @@ def build_by_location(records: list[dict], sizes: dict,
 
 def build_by_listing(records: list[dict], sizes: dict,
                      listings: list[dict]) -> dict:
-    """The site's own 87 browsable pages.
+    """The site's own browsable topic pages (87 until 2026-12, then ~300).
 
     Between the two extremes: `Location` is canonical but singular, and
     `Category` is multi-valued but uncontrolled free text. The listing pages are
@@ -375,12 +375,40 @@ def load_live_stems(path: Path) -> set[str] | None:
     return live
 
 
+def oldest_current_fetch(log_path: Path) -> str | None:
+    """The date by which every text we hold had been fetched, as YYYY-MM-DD.
+
+    Each document's copy is the one from its latest successful fetch (status
+    200), so take that date per `doc_id`, then the earliest of them. This is
+    the start of the oldest fetch still on disk, not the newest fetch: the
+    monthly refresh fetches new and updated documents only, so the newest
+    fetch moves to the run date while most texts stay as fetched earlier.
+    The pipeline run date (`__data_version__`) is the upper bound; the two
+    together say how current the texts are.
+
+    None when there is no journal on this machine.
+    """
+    if not log_path.exists():
+        return None
+    latest: dict[str, str] = {}
+    with log_path.open(encoding="utf-8") as handle:
+        for line in handle:
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            if row.get("status") == 200 and row.get("doc_id") and row.get("fetched_at"):
+                if row["fetched_at"] > latest.get(row["doc_id"], ""):
+                    latest[row["doc_id"]] = row["fetched_at"]
+    return min(latest.values())[:10] if latest else None
+
+
 def stamp_version(log_path: Path, version_path: Path, tree_path: Path,
                   stats: dict) -> str | None:
     """Write when the corpus was fetched into docs/VERSION and into the tree.
 
-    `__content_version__` is the date the newest page in the corpus was
-    fetched, read from the fetch journal -- the scrape records its own date, so
+    `__content_version__` is the date by which every page in the corpus had
+    been fetched (`oldest_current_fetch`), read from the fetch journal -- the
+    scrape records its own date, so
     nothing needs maintaining by hand. It sat at "2025-02-16" for months
     because it was hand-maintained and the snapshot it named had long since
     stopped being what `build` read.
@@ -409,18 +437,12 @@ def stamp_version(log_path: Path, version_path: Path, tree_path: Path,
             key, _, value = line.partition("=")
             fields[key.strip()] = value.strip().strip("\"'")
 
-    newest = ""
-    if log_path.exists():
-        with log_path.open(encoding="utf-8") as handle:
-            for line in handle:
-                fetched = json.loads(line).get("fetched_at") or ""
-                if fetched > newest:
-                    newest = fetched
-    content = newest[:10] if newest else fields.get("__content_version__")
+    oldest = oldest_current_fetch(log_path)
+    content = oldest or fields.get("__content_version__")
     if not content:
         return None
     stats["sourced"] = content
-    if not newest:
+    if not oldest:
         return content
 
     fields["__data_version__"] = datetime.date.today().isoformat()
@@ -564,8 +586,8 @@ def main() -> None:
 
     # The date ceiling is per-track and cannot be a constant: every `Latest
     # update` after the corpus was captured is an upstream typo. Ours comes
-    # from the fetch journal -- the same source `__content_version__` is
-    # stamped from, so a row's date and the topbar cannot drift apart -- while
+    # from the fetch journal's newest fetch -- the journal `__content_version__`
+    # is stamped from, though that takes the oldest current fetch -- while
     # build_snapshot_tree passes the snapshot's own 2025-02-16. Hardcoding
     # either one rewrites the other track's genuinely-later documents.
     ceiling = (datetime.datetime.fromisoformat(args.corpus_date)
@@ -626,7 +648,7 @@ def main() -> None:
         if dropped:
             print(f"              {dropped} links dropped as not live")
     if stamped:
-        print(f"content date: {stamped} (from {args.log.name}; also all_stats.sourced)")
+        print(f"content date: {stamped} (oldest current fetch in {args.log.name}; also all_stats.sourced)")
     print(f"wrote:        {args.out} "
           f"({args.out.stat().st_size / 1_048_576:.1f} MB)")
 

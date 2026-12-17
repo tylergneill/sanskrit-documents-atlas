@@ -3,7 +3,8 @@
         parse-scans check-scans changelog snapshot-changelog deltas \
         parse-dump-2020 audit audit-update-about \
         serve serve-snapshot \
-        fetch-metadata fetch-text fetch-whatisnew parse-whatisnew \
+        fetch-metadata fetch-text fetch-whatisnew parse-whatisnew plan-refresh \
+        rebuild monthly \
         extract-text free-server-port get-server-ip-address
 
 # ============================================================================
@@ -52,7 +53,7 @@ recount:
 # User-Agent.
 
 # TIER 1 -- metadata. Sitemap + 87 topic listings + 20 location pages ->
-# data/metadata_cache/{listings,locations}/ and data/catalogue.jsonl. ~108
+# data/metadata_cache/{topics,locations}/ and data/catalogue.jsonl. ~108
 # requests, and the thing to run first: the catalogue it emits IS the scrape
 # list tier 2 walks. NOT resumable or cached: every run refetches the whole
 # index and rewrites the catalogue.
@@ -61,7 +62,7 @@ fetch-metadata:
 	python -m pipeline.fetch_metadata $(ARGS)
 
 # TIER 2 -- content. One request per document in the catalogue -> raw docpage
-# HTML in data/fulltext_cache/<location>/<stem>.html. ~9781 requests, ~5.4h at
+# HTML in data/fulltext_cache/<location>/<stem>.html. ~10,000 requests, ~5.5h at
 # the 2s delay. Resumable: a cached document is never refetched.
 #   make fetch-text
 #   make fetch-text ARGS="--limit 100"       # bounded first run
@@ -82,6 +83,45 @@ fetch-whatisnew:
 #   make parse-whatisnew
 parse-whatisnew:
 	python -m pipeline.parse_whatisnew $(ARGS)
+
+# The monthly partial refresh's plan -> data/refresh_plan.jsonl. Offline: reads
+# the catalogue, the cache, the parsed change log and the fetch journal, and
+# decides which documents to request (new, logged, a random control sample,
+# dropped). Run after fetch-metadata, fetch-whatisnew --main-only and
+# parse-whatisnew. See pipeline/plan_refresh.py.
+#   make plan-refresh
+#   make plan-refresh ARGS="--control 0"
+plan-refresh:
+	python -m pipeline.plan_refresh $(ARGS)
+
+# Everything offline after a fetch, in dependency order: the three parses,
+# `extract-text`, then the tree, changelog, deltas and About page.
+# `extract-text` comes before `build` because the tree records which documents
+# have extracted text on disk. It alone needs rivulet; without it the run stops
+# there with exit 2, before `build`.
+rebuild:
+	$(MAKE) parse-site
+	$(MAKE) parse-listings-site
+	$(MAKE) count-sizes
+	$(MAKE) extract-text
+	$(MAKE) build
+	$(MAKE) changelog
+	$(MAKE) deltas
+	$(MAKE) audit-update-about
+
+# The whole monthly partial refresh, networked. One target so the order is
+# fixed: `plan-refresh` must run immediately before the refresh, because its
+# change-log cutoff is the newest fetch in the journal, and any other
+# `fetch-text` in between moves it forward (2026-12-16). Sequential sub-makes,
+# not prerequisites, so `-j` cannot reorder them. Not included: `make data` in
+# sagara-sangama, and the review of data/fulltext_previous/ (notes/monthly-refresh.md).
+monthly:
+	$(MAKE) fetch-metadata
+	$(MAKE) fetch-whatisnew ARGS="--main-only"
+	$(MAKE) parse-whatisnew
+	$(MAKE) plan-refresh
+	$(MAKE) fetch-text ARGS="--refresh"
+	$(MAKE) rebuild
 
 # fulltext_cache -> data/text_extract/<location>/<stem>.txt, the cached pages
 # with everything but the work's body stripped away. No network; reads the
@@ -116,25 +156,25 @@ check-scans:
 # ============================================================================
 # GROUP 2b -- the REAL track, from our own fetch.
 # ============================================================================
-# The site-derived twins of group 1, reading data/fulltext_cache/ (9756
-# documents, fetched 2026-08-11..15) instead of the snapshot. Same parsers --
+# The site-derived twins of group 1, reading data/fulltext_cache/ (our latest
+# fetch, refreshed monthly) instead of the snapshot. Same parsers --
 # the page format is identical between the two corpora -- pointed at a
 # different docroot and writing `site_*` files. No network.
 
-# fulltext_cache -> data/site_inventory.jsonl (9756 documents).
+# fulltext_cache -> data/site_inventory.jsonl.
 parse-site:
 	python -m pipeline.parse_snapshot --docroot data/fulltext_cache --out data/site_inventory.jsonl --report
 
 # The 87 tier-1 listing pages -> data/site_listings.jsonl. The live pages, not
 # the snapshot's copies of them.
 parse-listings-site:
-	python -m pipeline.parse_listings --listing-dir data/metadata_cache/listings --out data/site_listings.jsonl --inventory data/site_inventory.jsonl --report
+	python -m pipeline.parse_listings --listing-dir data/metadata_cache/topics --out data/site_listings.jsonl --inventory data/site_inventory.jsonl --report
 
 # The cached listings -> data/catalogue.jsonl, the scrape list. NO NETWORK.
 #
 # `fetch-metadata` writes this too, as a side effect of its walk -- but that
 # costs ~108 requests and needs rivulet, and every page it would re-request is
-# already sitting in data/metadata_cache/listings/. Use this to repair a lost
+# already sitting in data/metadata_cache/topics/. Use this to repair a lost
 # or truncated catalogue; use `fetch-metadata` when you actually want to see
 # what the site says today.
 build-catalogue:
@@ -180,7 +220,7 @@ audit-update-about:
 # GROUP 3 -- build and serve the site.
 # ============================================================================
 
-# Build docs/data/tree.json from OUR OWN fetch -- 9756 documents. Requires
+# Build docs/data/tree.json from OUR OWN fetch. Requires
 # `parse-site`, `parse-listings-site` and `count-sizes`, and errors telling you
 # which is missing. Quick (~2s); touches no source text.
 #
@@ -207,7 +247,7 @@ parse-dump-2020:
 	python -m pipeline.parse_dump_2020 $(ARGS)
 
 # Build docs/data/changelog.json from each document's own `Latest update`,
-# bucketed by MONTH -- OUR OWN fetch, 9756 documents. Needs `parse-site` and
+# bucketed by MONTH -- OUR OWN fetch. Needs `parse-site` and
 # `count-sizes`. The upper bucket is capped at the newest `fetched_at` in
 # text_fetch_log.jsonl, the same date `build` stamps as __content_version__.
 # Local only, no network.
@@ -264,7 +304,7 @@ serve:
 	cd docs && python ../serve_docs.py $(ARGS)
 
 # Same server, but serving the snapshot tree at the frontend's tree.json URL --
-# 8547 Feb-2025 documents instead of our 9756. A serve-time choice only: both
+# 8547 Feb-2025 documents instead of our latest fetch. A serve-time choice only: both
 # builders always write their own file, and the frontend asks for the same path
 # either way.
 serve-snapshot:

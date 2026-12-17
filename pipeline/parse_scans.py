@@ -38,9 +38,9 @@ import re
 from collections import Counter, OrderedDict
 from pathlib import Path
 
-from pipeline.config import (LISTING_CACHE_DIR, LOCATION_CACHE_DIR,
+from pipeline.config import (TOPIC_CACHE_DIR, LOCATION_CACHE_DIR,
                              SCANS_PATH, SCANS_REJECTED_PATH)
-from pipeline.parse_index import strip_nav
+from pipeline.parse_index import is_other_language, strip_nav
 
 LI = re.compile(r"<li\b.*?</li>", re.S | re.I)
 ANCHOR = re.compile(r'<a\b[^>]*href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', re.S | re.I)
@@ -262,7 +262,7 @@ def write(path: Path, rows: list[dict]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--listings", type=Path, default=LISTING_CACHE_DIR)
+    parser.add_argument("--listings", type=Path, default=TOPIC_CACHE_DIR)
     parser.add_argument("--locations", type=Path, default=LOCATION_CACHE_DIR)
     parser.add_argument("--out", type=Path, default=SCANS_PATH)
     parser.add_argument("--rejected", type=Path, default=SCANS_REJECTED_PATH)
@@ -273,7 +273,8 @@ def main() -> None:
         if not directory.exists():
             raise SystemExit(
                 f"missing {directory}; run `make fetch-metadata` first.")
-        paths.extend(sorted(directory.glob("*.html")))
+        paths.extend(sorted(p for p in directory.glob("*.html")
+                            if not is_other_language(p)))
 
     kept, rejected = harvest(paths)
     write(args.out, kept)

@@ -78,18 +78,19 @@ SCAN_LIVENESS_PATH = DATA_DIR / "scan_liveness.jsonl"
 
 # Site-derived, in two tiers that mirror how the site is shaped.
 #
-# TIER 1 -- metadata: the sitemap, the 87 topic listings it links and the 20
-# location pages. Cheap (~108 requests), and the ONLY thing that says what
+# TIER 1 -- metadata: the topic index (`/sanskrit/`), the topic pages it links
+# (305 since the site's 2026-12 renaming, 87 before) and the folder pages.
+# Cheap (~330 requests), and the ONLY thing that says what
 # documents exist, so it is what the full scrape list is built from.
 #
 # Two subdirectories because they are two different kinds of page that happen
-# to be fetched together: `listings/` holds the sitemap's `sanskrit/<topic>/`
+# to be fetched together: `topics/` holds the `sanskrit/<topic>/`
 # pages, `locations/` the `/doc_*/` directory indexes. Keeping them
 # apart means a reparse can tell which tier a cached file came from without
 # re-deriving it from the URL.
 METADATA_CACHE_DIR = DATA_DIR / "metadata_cache"
 LOCATION_CACHE_DIR = METADATA_CACHE_DIR / "locations"
-LISTING_CACHE_DIR = METADATA_CACHE_DIR / "listings"
+TOPIC_CACHE_DIR = METADATA_CACHE_DIR / "topics"
 METADATA_LOG_PATH = DATA_DIR / "metadata_fetch_log.jsonl"
 CATALOGUE_PATH = DATA_DIR / "catalogue.jsonl"
 
@@ -121,8 +122,8 @@ SNAPSHOT_TREE_PATH = DOCS_DATA_DIR / "snapshot_tree.json"
 
 # The thirty-year growth curve, bucketed by each document's own `Latest
 # update`. Two tracks like the tree above, and for the same reason: the
-# snapshot's is 8547 documents ending in Feb 2025, ours is 9756 ending
-# whenever the fetch ran. Only the real one is published.
+# snapshot's is 8547 documents ending in Feb 2025, ours is our latest
+# fetch, ending whenever it ran. Only the real one is published.
 CHANGELOG_PATH = DOCS_DATA_DIR / "changelog.json"
 SNAPSHOT_CHANGELOG_PATH = DOCS_DATA_DIR / "snapshot_changelog.json"
 DELTAS_PATH = DOCS_DATA_DIR / "deltas.json"

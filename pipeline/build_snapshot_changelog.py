@@ -9,7 +9,7 @@ quietly publish an 18-month-old curve -- which is what happened until
 **Same shape as `changelog`, never combined with it.** Both emit the record
 list `docs/about.js` consumes. The two corpora differ:
 
-    changelog           9756 documents, our 2026-08 fetch
+    changelog           our latest fetch (refreshed monthly)
     snapshot-changelog  8547 documents, an earlier Feb-2025 scrape
 
 Two defaults are forced beyond the paths, and both matter:

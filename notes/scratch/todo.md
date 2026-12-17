@@ -42,30 +42,6 @@ other files in `notes/` are the evidence behind these items, not separate lists.
       holds all six fields), and it matters only if those fields are ever
       surfaced.
 
-- [x] The 19 documents in the snapshot but no longer linked live — are they
-      unpublished, merged, or just delisted? **Closed 2026-11-16.** It's 20
-      against the November catalogue. Each old URL was requested once (20
-      requests, 2s); 17 now 404 and 3 are still served with no listing.
-      - **Moved to another folder, 7:** `shivastutiHdaksha` (ganesha →
-        shiva), the two `devaiHkRRitaM…` (shiva → ganesha), the two
-        `sadAshivendra…` (shiva → deities_misc), `kArtavIryakavachakathanam`
-        (hanumaana → deities_misc) and `svatmaprakashika` (z_misc_shankara →
-        z_misc_major_works). The last two still serve the old copy too.
-      - **Renamed, mostly spelling fixes, ~6:** `…bhairavanatra` →
-        `…bhairavatantra` (2), `munayaH…` → `munibhiH…`,
-        `devAmunayash…` → `devAmunibhish…`, `dhanvantri…` → `dhanvantari…`,
-        `manmahAprabhor…` → `mahAprabhor…`.
-        `shivasahasranAmastotradevIbhAgavata` → `…mahAbhAgavata` is a third
-        kind: renamed, with the old page still served.
-      - **Removed outright, ~6:** `kArtavIryakavachamnAradapurANa`,
-        `kAmAkhyAkavacha` (`…kavacham2`/`3` exist),
-        `chatuHShaShTibhairavanAmAvaliH`, `munayaHkRRitAshivastutiH`,
-        `vidyeshvarasaMhitA`, `dhanvantaristotra3`.
-
-      A rename or move loses the document's change-log history (see
-      `parse_whatisnew`), and the dating doesn't follow it to the new name.
-      That's one more reason the 2020 snapshot and the Feb-2025 inventory stay
-      useful.
 - [ ] **Decide on the third-party PDFs.** 70 survive the liveness check, but
       they are the weak tier: **a third were already dead (65.4% live, 70 of
       107)** against 91.2% for archive.org and 92.0% for the site's own
@@ -84,28 +60,6 @@ other files in `notes/` are the evidence behind these items, not separate lists.
       stems of 987 stranding 338 links, and the dead ones are disproportionately
       heavily-cited anthologies. Nothing currently notices when a live link
       dies between runs.
-- [x] **`build` degrades silently when the scan files are missing.** Fixed
-      2026-11-16. Both files are now a hard error naming the target, like the
-      other three. `--no-scans` builds without them on purpose and publishes
-      `scans: null` / `pdf_count: null`, which sagara-sangama renders as a
-      dash. Found
-      2026-08-19 while rebuilding on a machine where `data/` held only the two
-      expensive caches. `--inventory`/`--sizes`/`--listings` each hard-error
-      naming the missing target; `--scans` and `--liveness` do not, so the run
-      succeeds and just **omits the whole `scans` block from `tree.json`** —
-      the parent project's `pdf_count` silently disappears. Worse, running
-      `parse-scans` without `check-scans` restores the block at the *unfiltered*
-      987 instead of the live 873, since liveness is what `build` filters on.
-      Make both a hard error like the other three, or emit an explicit
-      `scans: null`; a missing count must not read as "no scans".
-
-- [x] **Stream `check_scans` output rather than writing at the end.** Done
-      2026-11-16 in rivulet:
-      - Rows are appended to `scan_liveness.jsonl.inprogress` as they're
-        checked, and a rerun resumes from it (`--fresh` discards it).
-      - Timeouts get one retry at double the timeout (`--no-retry` skips it).
-      - `scannedbooks` stems, which are on sanskritdocuments.org itself, now
-        go at the site's 2s instead of archive.org's 0.5s.
 
 ## Phase 2 — independent acquisition
 
@@ -117,77 +71,31 @@ it: that field diffs on nearly every document only because the site stripped
 addresses site-wide, and it existed solely to keep that noise out of a diff
 nobody runs.
 
-- [x] **Test whether `whatisnew` predicts what changed Aug → Nov 2026.** Done
-      2026-11-16: precision 100%, recall 17% of text changes. Most misses are
-      batch or small edits. See `whatisnew.md`.
-- [ ] **Monthly partial refresh (stage 2 of `whatisnew`). Due ~2026-12-16,** a
-      month after the 2026-11-16 full fetch. Instead of refetching all ~9,950
-      pages, refetch the few hundred that the catalogue diff and the change log
-      say are new or changed: ~110 index requests plus ~100–200 documents,
-      against ~9,950. Keep a full fetch every 6–12 months; the next one is due
-      by 2027-05. Evidence and figures are in `whatisnew.md` ("Refresh
-      strategy").
-
-      **Decide first (Tyler):**
-      - *Refetch semantics.* Today a file in `fulltext_cache/` means "done",
-        so nothing is ever refetched. A refresh must overwrite deliberately.
-        Proposal: before overwriting, move the old page to
-        `data/fulltext_previous/<location>/<stem>.<fetched-date>.html`,
-        following EBS's `fulltext_previous/`, so every refresh stays diffable
-        and nothing is lost to a bad fetch.
-      - *Removals.* A document dropped from the catalogue: leave it in the
-        cache, but out of `build` (the catalogue already gates that), or move
-        it to `fulltext_previous/`? Proposal: move it, so the cache equals
-        the catalogue again.
-      - *Control sample.* Also refetch a random ~100 documents the log did not
-        name, to measure each month what the log misses, instead of relying on
-        the one Aug→Nov measurement. Costs ~100 requests. Proposal: yes,
-        until a few months agree.
-
-      **Build:**
-      1. Atlas, offline: `pipeline/plan_refresh.py` → `data/refresh_plan.jsonl`.
-         Inputs: the new and previous `catalogue.jsonl`, `whatisnew_events.jsonl`,
-         and a small state file recording the last pass date
-         (`data/refresh_state.json`, written only when a refresh completes).
-         Rows: `{doc_id, reason}`, where `reason` is one of `new` (in
-         catalogue, not cached), `logged` (an event since last pass minus 21
-         days), `pending` (logged, not yet in any listing; carried forward,
-         not fetched), `removed`, or `control`. Case-insensitive log matching
-         as in `build_changelog.load_event_attestations`.
-      2. rivulet: `fetch_fulltext --refetch data/refresh_plan.jsonl`. Same
-         terms and same block-stop rule; journals with `"refetch": reason`;
-         moves the old copy aside per the decision above; skips `pending`.
-         Keep `--refetch` out of the default walk so `make fetch-text`
-         behaves exactly as now.
-      3. Makefile: `plan-refresh`, `fetch-refresh`. One `make refresh`
-         that chains `fetch-metadata` → `fetch-whatisnew --main-only` →
-         `parse-whatisnew` → `plan-refresh` → `fetch-refresh`, then stops
-         before the offline rebuild so the plan can be read first.
-      4. A tiny report in `plan_refresh`: counts per reason, plus the
-         `control` sample's hit rate after the fetch (how many unlogged
-         documents had actually changed). Append that rate to
-         `whatisnew.md`, so the full-fetch interval gets decided from
-         measurements.
-
-      **Run (next month):** first `make refresh`, then read the plan and
-      the report. Then the usual rebuild: `parse-site parse-listings-site
-      count-sizes extract-text build changelog deltas audit-update-about`, then
-      `make data` in sagara-sangama. Before the first run, copy
-      `data/fulltext_cache/` to Gaston, as the pre-refresh baseline.
-
-      **Watch for:** the log running ahead of the listings (13 days in
-      August), which is why the overlap is 21 days. Renames show up as one
-      removal plus one addition, and the renamed document loses its log
-      history, so its start date can regress. Check
-      `log_pulled_back` doesn't drop unexpectedly. Also served-HTML changes
-      like November's Cloudflare front: if many unlogged control documents
-      "change", diff one before believing it.
-- [x] **Two whatisnew audit findings for the site admin.** Done 2026-11-18:
-      "Documents missing from the change log" and "Change-log entries for
-      documents no longer listed" (split into moves and removals), in
-      `audit.py`. The ~440-request check of whether the unlisted entries'
-      links are actually dead was not run; the finding says "no longer
-      listed", not "dead".
+- [ ] **Monthly refresh: three audit findings** (`audit.py`, offline), read
+      from a small data file of the dropped pages' statuses and from
+      `metadata_fetch_log.jsonl`. See `../monthly-refresh.md`.
+      - Dropped pages still served but unlisted.
+      - Changed without a log entry, from the control sample ("N of 100").
+      - Topic pages that 404. The topic index is now `/sanskrit/`, which
+        linked 19 dead topic pages on 2026-12-16 (`adhyatmaramayana`, which
+        existed in November, among them). Find out whether they were renamed
+        or retired before writing the finding.
+- [ ] **Five documents were wrongly dropped in the December 2026 refresh.**
+      Topic pages now link them under folders that don't exist
+      (`doc_devI/`, `doc_upaniShat/`), and those addresses 404. The old
+      addresses still serve them, and no folder page lists them. The
+      documents are `doc_devii/durgAstotram7`,
+      `doc_devii/jnAnadIpavimarshinI`, `doc_upanishhat/AdishrIvidyopaniShat1`,
+      `doc_upanishhat/IshAvAsyopanishadshAnkarabhAShya` and
+      `doc_upanishhat/kenopaniShadshAnkarabhAShya`. They have been moved
+      back into the cache and rebuilt (2026-12-17). The audit already counts
+      their broken links under "listed but not served". `plan_refresh` now resolves
+      such links (`resolve_phantom_folders`), so the next refresh keeps them.
+      Still to do: report the broken links (on `devi`, `pushpashrivatsan`, `bhashya`, `dashamahavidya` and
+      `lakshmi`) to the site admin. See `../monthly-refresh.md`.
+- [ ] **Review the December 2026 refresh.** Diff `data/fulltext_previous/`
+      against the new pages (content block only), sort the dropped pages, list
+      the strange cases for the site admin, then delete `fulltext_previous/`.
 - [ ] **42 documents are linked from listings only as cross-references**, as
       absolute `https://sanskritdocuments.org/doc_…` links inside another
       entry's "(stotram, nAmAvalI)" parenthetical, so they're in no catalogue.
@@ -197,10 +105,6 @@ nobody runs.
       `tripurasundarIshatanAmastotram`). Worth ~42 requests to see which
       resolve, then maybe a report to the site. Taking them as membership was
       tried and reverted; see `parse_index.docpage_links`.
-- [x] **`whatisnew` as a dating source.** Done 2026-11-16 (v0.2.0):
-      `fetch-whatisnew` / `parse-whatisnew`, `build_changelog
-      --attest-events`. The About page publishes the figures. The chart
-      pulls back 1520 documents, up from 820.
 - [ ] **About page credits** for Sunder Hattangadi and Nandu Abhyankar. On
       hold until Nandu confirms.
 - [ ] Retire `snapshot_root()` and delete the snapshot track — `parse` /
@@ -220,11 +124,9 @@ nobody runs.
         works only because the Makefile passes `--docroot`/`--out`
         explicitly. Retiring means flipping those defaults to the site paths.
         That's the part with real risk; the rest is deletion.
-      - **Already dead here.** `snapshot-tree` and `snapshot-changelog` can't
-        run on this machine: `snapshot_listings.jsonl` and
-        `snapshot_sizes.jsonl` aren't in `data/`. Neither output exists in
-        `docs/data/`. `serve-snapshot` (`serve_docs.py --snapshot`) serves a
-        file that isn't there.
+      - **Not built.** Neither `snapshot-tree`'s nor `snapshot-changelog`'s
+        output exists in `docs/data/`, so `serve-snapshot`
+        (`serve_docs.py --snapshot`) serves a file that isn't there.
       - **Nothing outside this repo** refers to any of it (sagara-sangama
         and rivulet checked).
       - The About page names the Feb-2025 scrape as a dating source. That
@@ -234,14 +136,3 @@ nobody runs.
       frozen dating input, flip the three parsers' defaults, then delete
       `build_snapshot_tree`, `build_snapshot_changelog`, the `snapshot-*`
       and `serve-snapshot` targets, and `serve_docs.py --snapshot`.
-
-## Known gaps
-
-- [x] 61 documents failed to download in the original scrape. **Closed
-      2026-11-16, as far as it can be.** `dl_errors.txt` did not survive the
-      consolidation, and it's on neither this machine nor Gaston. 30 of the
-      61 can be rebuilt from the scrape's own 87 listing pages (listed but no
-      page saved). Of those 30, 6 are in the November corpus, 18 still 404
-      and are among the 22 dead links the audit reports, and 6 are on no
-      listing any more. So the old failures were nearly all dead links
-      upstream, not scrape errors. The other 31 are unrecoverable.

@@ -6,7 +6,7 @@ carrying its `doc_id`, its URL, and which topic pages name it. It is written by
 made it the one artifact in `data/` that could not be recovered from a cache
 already on disk. This closes that gap.
 
-**It is a pure function of `data/metadata_cache/listings/`**, the 87 pages that
+**It is a pure function of `data/metadata_cache/topics/`**, the topic pages that
 walk already saved. Rebuilding costs no requests, needs no rivulet, and takes
 about a second, so a lost or truncated catalogue is a local repair rather than
 a ~108-request refetch of pages we are holding unchanged.
@@ -20,7 +20,7 @@ parsing is imported, never reimplemented -- if the two disagreed, the scrape
 list would drift from what the fetchers believe the site holds.
 
 **The nav is cut first**, via `strip_nav`. The site's dropdown menu is repeated
-verbatim on all 87 listings and links documents directly, so parsing a whole
+verbatim on every listing and links documents directly, so parsing a whole
 page files every one of those documents under every topic.
 
 What this does NOT rebuild is the `locations/` corroboration pass, which
@@ -34,7 +34,7 @@ import json
 
 from pipeline.config import CATALOGUE_PATH, METADATA_CACHE_DIR
 from pipeline.parse_index import (SITE_BASE, doc_id_of, docpage_links,
-                                  strip_nav)
+                                  is_other_language, strip_nav)
 
 
 def build(cache_dir=METADATA_CACHE_DIR):
@@ -44,14 +44,15 @@ def build(cache_dir=METADATA_CACHE_DIR):
     committed to nothing, but a stable order makes a diff against a freshly
     fetched catalogue mean something.
     """
-    listings_dir = cache_dir / "listings"
+    listings_dir = cache_dir / "topics"
     if not listings_dir.is_dir():
         raise SystemExit(
-            f"no cached listings at {listings_dir}\n"
+            f"no cached topic pages at {listings_dir}\n"
             f"  run `make fetch-metadata` once to populate the cache")
 
     documents = {}
-    pages = sorted(listings_dir.glob("*.html"))
+    pages = sorted(p for p in listings_dir.glob("*.html")
+                   if not is_other_language(p))
     for path in pages:
         slug = path.stem
         # Same cut as the fetcher, same reason -- see the module docstring.

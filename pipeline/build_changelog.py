@@ -20,7 +20,7 @@ This module defaults to OUR fetch; `build_snapshot_changelog` is the thin
 wrapper that points it at the earlier Feb-2025 scrape and writes its own
 file.
 
-    changelog           site_inventory + site_sizes  -> changelog.json           9756 docs
+    changelog           site_inventory + site_sizes  -> changelog.json           our latest fetch
     snapshot-changelog  snapshot_* equivalents       -> snapshot_changelog.json  8547 docs
 
 Until 2026-08-19 there was only one track and it read the snapshot, so the
@@ -110,8 +110,10 @@ def month_number(name: str) -> int | None:
 def corpus_date(log_path: Path) -> datetime:
     """The newest `fetched_at` in the fetch journal -- when our corpus was taken.
 
-    Same source `build_tree` stamps `__content_version__` from, so the ceiling
-    here and the date in the topbar cannot drift apart. Falls back to now when
+    The same journal `build_tree` stamps `__content_version__` from, but not
+    the same date: that one is the OLDEST current fetch (when every text had
+    been fetched), this the newest (the latest a document's date can be).
+    Falls back to now when
     the journal is absent, which only happens on a corpus nothing fetched.
     """
     newest = ""

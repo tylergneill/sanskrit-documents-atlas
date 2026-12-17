@@ -1,11 +1,12 @@
 """Normalize the free-text `Category` field into concepts.
 
 The field is a comma-separated bag of tags on every document. It is *not* a
-controlled vocabulary: on our own 9756-document fetch, 366 raw spellings reduce
-to 317 concepts, of which only 85 name a real `/sanskrit/<slug>/` listing page.
-(The 332/284 figures this docstring used to quote were the 8547-document
-Feb-2025 snapshot's.) The rest name nothing
-browsable, and a large share are not categories at all -- authors, source
+controlled vocabulary: on our own fetch, some 370 raw spellings reduce to
+about 320 concepts. Until the site's 2026-12 renaming only 85 of those named a
+real `/sanskrit/<slug>/` topic page; the site then promoted most of the rest to
+pages of their own (see the renaming block at the end of `ALIASES`). The
+current figures are on the About page, recomputed every build. Many tags name
+nothing browsable, and a large share are not categories at all -- authors, source
 works, and encoder names filed in the same field with no marker saying which.
 
 Normalization is two-stage:
@@ -52,7 +53,7 @@ zero.
 de-duplicates them; the option list it shows is exactly what this module
 produced. Add a variant here and it disappears from the UI on the next build.
 
-**The 87 slugs are ground truth.** Where the mechanical rule would merge two
+**The topic slugs are ground truth.** Where the mechanical rule would merge two
 distinct slugs, the literal spelling wins instead -- unless the pair is listed
 in `ALIASES` below, which overrides the guard for spellings that are the same
 *word* even though the site also maintains them as two separate topic pages.
@@ -94,21 +95,24 @@ ALIASES = {
     "kAshimIrashaivadarshanam": "kAshmIrashaivadarshanam",
     "dvAdhasha": "dvAdasha",
     "kavaha": "kavacha",
-    "vAmapurANa": "vAmanapurANa",
+    "vAmapurANa": "vamanapuranam",   # one step: ALIASES is not re-applied
     # doubled / dropped consonants
-    "linggapurANa": "lingapurANa",
+    "linggapurANa": "lingapuranam",   # one step: ALIASES is not re-applied
     "vishvanAthachakravartina": "vishvanAthachakravartin",
     "moropant": "moropanta",
-    "gurudeva": "gurudev",
-    "raam": "raama",
+    "gurudev": "gurudeva",          # 2026-12 slug spelling
+    "raam": "rama",
     "ramana": "ramaNa-maharShi",
-    "hanuman": "hanumaana",
+    "hanuman": "hanumana",
     "shankara": "shankarAchArya",
     # stem variation on the same word. The surviving form is the slug spelling
     # where one exists, else the majority spelling -- counts in parentheses.
-    "upanishad": "upanishhat",
-    "upaniShat": "upanishhat",
-    "upaniShad": "upanishhat",   # 1, the same stem-variation merge as the two above
+    # `upanishhat` was the slug until the site's 2026-12 renaming made it
+    # `upanishat`; the old spelling is still what most documents carry.
+    "upanishhat": "upanishat",
+    "upanishad": "upanishat",
+    "upaniShat": "upanishat",
+    "upaniShad": "upanishat",   # 1, the same stem-variation merge as the two above
     "bRihaddharmapurANa": "bRihaddharmapurANam",   # 1 -> 17
     "dhyAna": "dhyAnam",                            # 3 -> 100
     "panchAshat": "panchAshata",                    # 1 -> 6
@@ -138,6 +142,81 @@ ALIASES = {
     # superset, and what ALIAS_SURVIVORS already names.
     "giitaa": "gita",
     "gItA": "gita",
+    # **The site's 2026-12 renaming.** It promoted most of these tags to topic
+    # pages of their own, under new slug spellings (`skandapurANa` became
+    # `/sanskrit/skandapuranam/`). Each pair below is the same word, and the
+    # topic page lists nearly the same documents the tag marks (measured on the
+    # 2026-11 cache, before documents were retagged). Keyed on the raw
+    # spelling, valued with the slug, so tag and page meet in one concept and
+    # the filter shows the slug.
+    "purANa": "puranam",
+    "purana": "puranam",
+    "agnipurANa": "agnipuranam",
+    "bhAgavatapurANa": "bhagavatapuranam",
+    "bhaviShyapurANa": "bhavishyapuranam",
+    "bhaviShyottarapurANa": "bhavishyottarapuranam",
+    "brahmANDapurANa": "brahmandapuranam",
+    "brahmapurANa": "brahmapuranam",
+    "brahmavaivartapurANa": "brahmavaivartapuranam",
+    "bRRihannAradIyapurANa": "brihannaradiyapuranam",
+    "bRihadviShNupurANa": "brihadvishnupuranam",
+    "dattapurANa": "dattapuranam",
+    "devIbhAgavatapurANa": "devibhagavatapuranam",
+    "gaNeshapurANa": "ganeshapuranam",
+    "garuDapurANa": "garudapuranam",
+    "harivaMsha": "harivamshapuranam",
+    "harivaMshapurANa": "harivamshapuranam",
+    "kalkipurANa": "kalkipuranam",
+    "kUrmapurANa": "kurmapuranam",
+    "lingapurANa": "lingapuranam",
+    "mArkaNDeyapurANa": "markandeyapuranam",
+    "matsyapurANa": "matsyapuranam",
+    "mudgalapurANa": "mudgalapuranam",
+    "nAradapurANa": "naradapuranam",
+    "nAradIyopapurANa": "naradiyopapuranam",
+    "narasiMhapurANa": "narasimhapuranam",
+    "nIlamatapurANa": "nilamatapuranam",
+    "padmapurANa": "padmapuranam",
+    "shivapurANa": "shivapuranam",
+    "skandapurANa": "skandapuranam",
+    "vAmanapurANa": "vamanapuranam",
+    "varAhapurANa": "varahapuranam",
+    "vAyupurANa": "vayupuranam",
+    "viShNudharmapurANa": "vishnudharmapuranam",
+    "viShNudharmopapurANa": "vishnudharmopapuranam",
+    "viShNudharmottarapurANa": "vishnudharmottarapuranam",
+    "viShNupurANa": "vishnupuranam",
+    "adhyAtmarAmAyaNa": "adhyatmaramayanam",
+    "shivarahasya": "shivarahasyam",
+    "pancharatna": "pancharatnam",
+    # Two more same-work pairs, checked against the 2026-12 topic pages:
+    # all 14 `devibhagavatam` docs and both `devIbhAgavata` docs are on
+    # /sanskrit/devibhagavatapuranam/, and 14 of the 15 `shrimadbhagavatam`
+    # docs are on /sanskrit/bhagavatapuranam/.
+    "devibhagavatam": "devibhagavatapuranam",
+    "devIbhAgavata": "devibhagavatapuranam",
+    # The same name again, as tagged on four of the Devi Bhagavata's own
+    # chapter files (doc_purana/devIbhAgavatam00, 05, 07, 10), which the
+    # topic page does not list.
+    "devIbhAgavatam": "devibhagavatapuranam",
+    "shrimadbhagavatam": "bhagavatapuranam",
+    # Single-document variants whose one document the site lists on the
+    # slug's page: `ShaTka` on /sanskrit/shatkam/, `AgneyapurANa` (the Agni
+    # Purana's other name) on /sanskrit/agnipuranam/.
+    "ShaTka": "shatkam",
+    "AgneyapurANa": "agnipuranam",
+    "venkateshwara": "venkateshvara",
+    "stavAmRRitalaharI": "stavamritalahari",
+    "vAngIpuram-narasinhAchArya": "vangipuram-narasimhacharya",
+    "krishayajurveda": "krishnayajurveda",   # also a typo fix
+    # Different shapes of the same name: `geet` is Hindi-style for `gIta`,
+    # `hkmeher` an abbreviation of the contributor the slug spells out.
+    "sanskritgeet": "samskritagita",
+    "hkmeher": "harikrishnamehera",
+    # The one judgement call: `bharata` could in principle name another
+    # Bharata, but all 34 tagged documents are the Natyashastra, and the topic
+    # page lists exactly those 34.
+    "bharata": "bharatamuni",
 }
 
 
@@ -166,6 +245,28 @@ def build_key(slugs: set[str]):
     return key
 
 
+# The site's 2026-12 retagging ran `hanumAna` onto the tag before it with no
+# comma on some 22 Hanuman documents (`stotrahanumAna`, `dvAdashahanumAna`,
+# `Ananda-tIrthahanumAna`, ... 15 spellings). No real tag ends this way, so a
+# value with `hanumAna` glued to its end is split back into its two tags.
+GLUED_SUFFIX = "hanumAna"
+
+
 def split(raw: str) -> list[str]:
-    """The raw field -> its individual values."""
-    return [v.strip() for v in raw.split(",") if v.strip()]
+    """The raw field -> its individual values.
+
+    Values are comma-separated. A value that ends in `GLUED_SUFFIX` with
+    something before it is two tags missing their comma, and comes back as
+    both (`stotrahanumAna` -> `stotra`, `hanumAna`); `normalize_categories`
+    later drops the duplicate where the document also carries `hanumana`.
+    """
+    values = []
+    for value in (v.strip() for v in raw.split(",")):
+        if not value:
+            continue
+        stem = value[:-len(GLUED_SUFFIX)]
+        if value.endswith(GLUED_SUFFIX) and stem.strip():
+            values += [stem.strip(), GLUED_SUFFIX]
+        else:
+            values.append(value)
+    return values

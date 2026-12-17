@@ -79,6 +79,7 @@ from pipeline.config import (CATALOGUE_PATH, DOCS_DATA_DIR, DUMP_2020_DATE,
                              SITE_INVENTORY_PATH, SITE_LISTINGS_PATH,
                              SITE_SIZES_PATH, SNAPSHOT_DATE, TEXT_LOG_PATH,
                              WHATISNEW_EVENTS_PATH)
+from pipeline.parse_listings import REPORT_CLOSE_COVERAGE, close_pairs
 from pipeline.parse_whatisnew import id_resolver
 
 SITE_ROOT = "https://sanskritdocuments.org"
@@ -285,7 +286,7 @@ def find_missing_documents(documents, catalogue, listings=()):
     and among the few findings it could see without our help.
 
     **Both indexes carry every one.** The site publishes two independent ones --
-    20 location pages (`/doc_shiva/`) and 87 listing pages
+    folder pages (`/doc_shiva/`) and its topic pages
     (`/sanskrit/shiva/`) -- and all 25 dead links appear on both, which is
     consistent with the two agreeing exactly on all 9781 documents they name.
     So this is not one stale index shadowing a corrected one; the rot is shared.
@@ -450,23 +451,20 @@ def find_dead_scans(scans, liveness):
 def find_suppressed_listings(listings):
     """Listing pages this Atlas does not show, because the site duplicates them.
 
-    Two kinds, both decided in `parse_listings.dedupe_aliases` and recorded on
-    the surviving row rather than re-derived here -- the suppression and the
-    finding must never be able to disagree:
+    One kind, decided in `parse_listings.dedupe_aliases` and recorded on the
+    surviving row rather than re-derived here -- the suppression and the
+    finding must never be able to disagree: **the same page at two
+    addresses**, same heading and same documents. Since the site's 2026-12
+    renaming that is `/sanskrit/purana/` and `/sanskrit/puranam/`.
 
-    - a **byte-identical copy**: `/sanskrit/vishhnu/` returns the
-      `/sanskrit/vishnu/` page, same bytes, two URLs.
-    - a **strict subset**: `/sanskrit/giitaa/` lists 135 documents, all of them
-      among `/sanskrit/gita/`'s 138 and in the same order.
+    Rendering both put a row in the tree that told a reader nothing and
+    double-counted its documents in the axis total. Suppressing silently would
+    be worse, though: an Atlas showing fewer pages than the site's topic index
+    owes the reader the names it left out.
 
-    Rendering either put a row in the tree that told a reader nothing and
-    double-counted its documents in the axis total. Suppressing them silently
-    would be worse, though: an Atlas showing 85 pages where the site's sitemap
-    says 87 owes the reader those two names.
-
-    Kept slugs are the saner spelling where the site offers a choice -- `vishnu`
-    over `vishhnu`, `gita` over `giitaa`, `shh`/`ii` being the site's own
-    invention rather than any transliteration scheme.
+    Pages that merely overlap -- an author and his one collection -- are NOT
+    suppressed; see `dedupe_aliases`. Until 2026-12 they were, as was the
+    snapshot's `giitaa`/`gita` pair.
     """
     items = []
     for row in listings:
@@ -477,6 +475,37 @@ def find_suppressed_listings(listings):
                 "note": (row.get("alias_notes") or {}).get(alias, "duplicate of"),
             })
     return {"items": sorted(items, key=lambda i: i["alias"]), "count": len(items)}
+
+
+
+def find_overlapping_listings(listings, suppressed):
+    """Topic pages that largely repeat another page, identical ones included.
+
+    One finding, one scale: a pair is reported when every document on the
+    smaller page is also on the larger one, and the smaller holds at least
+    `REPORT_CLOSE_COVERAGE` of the larger's documents (`close_pairs`). Pages
+    with the same heading and the same documents sit at 100% on that scale
+    (as can two different topics with the same documents); they are the only
+    pairs the tree folds into one row (see
+    `find_suppressed_listings`), and `suppressed` is that finding, passed in so
+    the two can never disagree. Every other pair is shown as two topics.
+
+    Items are `{"small", "big", "n_small", "n_big", "share", "same_page"}`,
+    the closest pairs first.
+    """
+    items = [{"small": i["alias"], "big": i["kept"], "n_small": None,
+              "n_big": None, "share": 100, "same_page": True}
+             for i in suppressed["items"]]
+    by_slug = {row["slug"]: len(row.get("doc_ids") or []) for row in listings}
+    for item in items:
+        item["n_small"] = item["n_big"] = by_slug.get(item["big"])
+    for small, big, n_small, n_big in close_pairs(listings):
+        items.append({"small": small, "big": big, "n_small": n_small,
+                      "n_big": n_big, "same_page": False,
+                      # Floor, so a page one document short never reads 100%.
+                      "share": n_small * 100 // n_big})
+    items.sort(key=lambda i: (-i["share"], i["small"]))
+    return {"items": items, "count": len(items)}
 
 
 def load_log_events(path=WHATISNEW_EVENTS_PATH):
@@ -532,7 +561,7 @@ def find_unlisted_log_entries(events, catalogue):
     """Change-log entries naming a document the site no longer lists.
 
     "Listed" is the site's own indexes: every document linked from its 20
-    folder pages and 87 topic pages. A logged document on none of them was
+    folder pages and topic pages. A logged document on none of them was
     removed, or moved -- the log keeps a moved document's old entries under
     its old path. A stem that is still listed in another folder is reported as
     a likely move, with where it went.
@@ -629,8 +658,8 @@ def find_unlisted_documents(documents, listings):
 #
 #   ours, not the site's   `source_url` and `itxtitle` are derived rather than
 #                          catalogued, and `sublocation` is upstream noise that
-#                          merely repeats the location (see the 2026-08-24
-#                          entry in `notes/scratch/todo.md`). Publishing
+#                          merely repeats the location (see
+#                          `build_tree.build_by_location`). Publishing
 #                          coverage for these would describe our parser.
 #   boilerplate            `Site access` is one site URL on all 9,756 documents
 #                          (two spellings, http and https) and `Send
@@ -797,8 +826,8 @@ def intro_stats(documents, listings, catalogue, sizes, scans, liveness,
     # ...and NAME them. Two prose stats rather than one tag per slug, so the
     # contract holds however many aliases the site grows: each is a rendered
     # phrase, already formatted (`_fmt` passes a str through), and the pair is
-    # ordered the same way so "giitaa and vishhnu" lines up with "gita and
-    # vishnu" read in the same order.
+    # ordered the same way so the aliases line up with the slugs kept for
+    # them (`purana` with `puranam`).
     suppressed = findings["suppressed"]["items"]
     stats["topic_pages_suppressed_names"] = _and_list(
         f"/sanskrit/{i['alias']}/" for i in suppressed)
@@ -839,8 +868,8 @@ def intro_stats(documents, listings, catalogue, sizes, scans, liveness,
         for tag in doc.get("categories") or []:
             tags[tag] += 1
     # Every slug the SITE publishes, suppressed ones included -- the suppression
-    # of `/sanskrit/vishhnu/` and `/sanskrit/giitaa/` is our display decision
-    # about topic pages, not a fact about the site's vocabulary.
+    # of `/sanskrit/purana/` is our display decision about topic pages, not a
+    # fact about the site's vocabulary.
     slugs = {row["slug"] for row in listings}
     for row in listings:
         slugs.update(row.get("aliases") or [])
@@ -1277,23 +1306,33 @@ def render_dead_scans(finding):
                    inner, unit=f"{finding['count']} books")
 
 
-def render_suppressed(finding):
+def render_overlapping(finding):
+    def page(slug):
+        url = f"{SITE_ROOT}/sanskrit/{slug}/"
+        return (f'<a href="{html.escape(url)}" target="_blank" rel="noopener">'
+                f"<code>{_esc(slug)}</code></a>")
+
     entries = []
     for item in finding["items"]:
-        url = f"{SITE_ROOT}/sanskrit/{item['alias']}/"
-        kept = f"{SITE_ROOT}/sanskrit/{item['kept']}/"
-        entries.append(
-            f'<a href="{html.escape(url)}" target="_blank" rel="noopener">'
-            f"<code>{_esc(item['alias'])}</code></a> — {_esc(item['note'])} "
-            f'<a href="{html.escape(kept)}" target="_blank" rel="noopener">'
-            f"<code>{_esc(item['kept'])}</code></a>")
+        small, big = page(item["small"]), page(item["big"])
+        if item["same_page"]:
+            entries.append(f"{small} — 100%: the same page as {big} (same "
+                           f"heading and documents); the tree shows only {big}")
+        else:
+            entries.append(f"{small} — {item['share']}%: all "
+                           f"{item['n_small']} of its documents are among the "
+                           f"{item['n_big']} on {big}")
+    pairs = "pair" if finding["count"] == 1 else "pairs"
     inner = (_preamble(
-        "The site publishes these as separate topic pages, but each says "
-        "nothing its counterpart does not. The tree shows the one named "
-        "second; these names reach it too.")
+        "Pairs of topic pages where every document on the first is also on "
+        f"the second, and the first holds at least "
+        f"{round(REPORT_CLOSE_COVERAGE * 100)}% as many. Where the heading "
+        "matches too, the two are one page at two addresses, and the tree "
+        "shows it once. Otherwise both are real topics (an author and his "
+        "one collection, say), and the tree shows both.")
         + "\n" + _findings_list(entries))
-    return _bullet("Topic pages the site duplicates", finding["count"],
-                   inner, unit=f"{finding['count']} pages")
+    return _bullet("Topic pages that largely repeat another", finding["count"],
+                   inner, unit=f"{finding['count']} {pairs}")
 
 
 def render_unlisted(finding):
@@ -1370,7 +1409,7 @@ def render_unlisted_log_entries(finding):
 
 # The registry. Adding a check is one entry here plus its two functions.
 UPSTREAM_CHECKS = [
-    ("suppressed", render_suppressed),
+    ("overlapping", render_overlapping),
     ("missing", render_missing),
     ("malformed", render_malformed),
     ("missing_deva", render_missing_deva),
@@ -1600,7 +1639,7 @@ def print_report(findings, stats):
         ("no usable date", findings["dates"]["count"]),
         ("incomplete download set", findings["downloads"]["count"]),
         ("dead scanned sources", findings["dead_scans"]["count"]),
-        ("duplicate topic pages", findings["suppressed"]["count"]),
+        ("topic pages largely repeating another", findings["overlapping"]["count"]),
         ("missing from the change log", findings["unlogged"]["count"]),
         ("change-log entries no longer listed", findings["unlisted_log"]["count"]),
     ]
@@ -1654,9 +1693,11 @@ def main():
         "unlogged": find_unlogged_documents(documents, log_events, ceiling),
         "unlisted_log": find_unlisted_log_entries(log_events, catalogue),
     }
-    # The scrape date, from the journal `build_tree` stamps
-    # `__content_version__` from -- so the About page and the topbar cannot
-    # disagree about when the corpus was taken.
+    findings["overlapping"] = find_overlapping_listings(
+        listings, findings["suppressed"])
+    # The newest fetch in the journal `build_tree` stamps
+    # `__content_version__` from. Not the same date: the topbar shows the
+    # oldest current fetch, by which every text had been fetched.
     stats = intro_stats(documents, listings, catalogue, sizes, scans,
                         liveness, findings, ceiling.date().isoformat())
 

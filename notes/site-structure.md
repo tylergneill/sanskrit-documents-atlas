@@ -29,6 +29,13 @@ The `doc_z_misc_*` folders are catch-alls — the `z_` prefix sorts them last �
 and have no topic page of their own, though their texts do appear on topic
 pages (`doc_z_misc_shankara` texts under `/sanskrit/shankaracharya/`).
 
+**`/sanskrit/` is the topic list, not `/sitemap/`.** On 2026-12-15 the site's
+admin renamed five topics (adhyatmaramayana → adhyatmaramayanam, gurudev →
+gurudeva, pancharatna → pancharatnam, subhaashita → subhashita, venkateshwara →
+venkateshvara) and updated `/sanskrit/`, his per-language category page, but
+not `/sitemap/`, whose old links 404. He named `/sanskrit/` as the list to
+follow, so `SITEMAP_URL` points there now.
+
 ## URL and server behavior
 
 **A bare folder path is a rendered page, not an Apache autoindex.**
@@ -47,8 +54,12 @@ Directory", no `?C=N;O=D` sort links).
   (An earlier reading of this note drew that conclusion; it was wrong.)
 
 **The three home-page dropdowns are views, not partitions.** वर्ग (by
-category), देव (by deity), and मुख्य ग्रन्थ (Major Sanskrit Works) overlap and
-resolve to the same set of topic pages the sitemap lists. मुख्य ग्रन्थ is
+category), देव (by deity), and मुख्य ग्रन्थ (Major Sanskrit Works) overlap.
+They never matched the sitemap: on 2026-11-04 they linked 131 topic pages
+against the sitemap's 87 (85 in both; the menus added the author pages and
+some count-based ones). On 2026-12-16 they link 168, all but two of them also
+on `/sanskrit/` (305), which is now the full list; the two exceptions,
+`adhyatmaramayana` and `pancharatna`, are old names that 404. मुख्य ग्रन्थ is
 heterogeneous — categories, individual works and authors together — and two of
 its entries **leave the `/sanskrit/` namespace**: `brahmasutra` goes to
 `/doc_z_misc_major_works/brahma_suutra.html`, and इतिहास points at
@@ -61,6 +72,14 @@ on every page and links documents directly, so parsing a whole page files those
 documents under every topic. `parse_index.strip_nav()` is the shared cut,
 used by both the offline and networked halves — it stayed in this repo when
 fetching moved out to rivulet, precisely because the offline parsers need it.
+
+**Membership is the entry link, not every document link.** Each entry's own
+link carries `title="<name>"`; cross-references inside its parentheses (a
+nAmAvalI's `stotra` pointer) carry none. Up to 2026-11 entry links were also
+relative and cross-references absolute, and the parser used that. On
+2026-12-15 the site made every link absolute (one listing: 0 relative, 6398
+absolute), and every topic page parsed as "0 docs" until `docpage_links`
+switched to the `title` test.
 
 **The list is generated; the prose around it is not.** A folder page's document
 list is machine-built — real alphabetical order by Devanāgarī title, never

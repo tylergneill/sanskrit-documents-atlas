@@ -29,7 +29,7 @@ corpus from scratch, and that is deliberate** — the acquisition code is the
 only meaningful way to get the data, so these targets exit 2 ("machinery not
 installed") with an explanation rather than half-running:
 
-- `make fetch-metadata` — sitemap, location pages and category listings →
+- `make fetch-metadata` — topic index (`/sanskrit/`), location pages and category listings →
   `data/metadata_cache/` and `data/catalogue.jsonl`. ~100 requests. Run first:
   the catalogue it writes *is* the scrape list the next target walks.
 - `make fetch-text` — one request per catalogued document → raw docpage HTML in
@@ -38,6 +38,37 @@ installed") with an explanation rather than half-running:
 - `make check-scans` — scan-link liveness (archive.org, not
   sanskritdocuments.org).
 - `make extract-text` — cached pages stripped to the work's body.
+
+## monthly refresh
+
+Between full fetches, a monthly pass requests only what changed:
+
+    make monthly
+
+which runs, in this order:
+
+    make fetch-metadata                       # networked: today's index
+    make fetch-whatisnew ARGS="--main-only"   # networked: today's change log
+    make parse-whatisnew                      # offline
+    make plan-refresh                         # offline -> data/refresh_plan.jsonl
+    make fetch-text ARGS="--refresh"          # networked: walks the plan (rivulet)
+    make rebuild                              # offline: parses, tree, changelog,
+                                              # deltas, About page, extract-text
+
+Then, by hand: `make data` in sagara-sangama; the review of
+`data/fulltext_previous/` (see `notes/monthly-refresh.md`), after which that
+folder is deleted; commit `docs/`; sync `data/` to PARABOX.
+
+`plan-refresh` reads whatever those three left on disk, so run alone it plans
+from the previous month's copies. `--refresh` reads `data/refresh_plan.jsonl`
+by default; replaced and dropped pages move to `data/fulltext_previous/`
+for the review, and rerunning it resumes the same plan. Add `--dry-run` to
+check a plan against the cache without requesting anything.
+
+**Run `plan-refresh` right before the refresh, not after any other
+`fetch-text`.** Its change-log cutoff is the newest fetch in
+`text_fetch_log.jsonl` minus 21 days, so a plain `make fetch-text` in between
+moves the cutoff forward and the plan misses the log entries before it.
 
 ## building and serving
 

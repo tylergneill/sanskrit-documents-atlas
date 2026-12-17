@@ -20,10 +20,10 @@ from pathlib import Path
 
 from pipeline.categories import build_key as build_category_key
 from pipeline.categories import split as split_categories
-from pipeline.parse_index import SITE_BASE, decode_cf_emails
+from pipeline.parse_index import SITE_BASE, decode_cf_emails, is_other_language
 from pipeline.parse_listings import ALIAS_SURVIVORS
 from pipeline.config import (DOCPAGE_DIRNAME, INVENTORY_PATH,
-                             LISTING_CACHE_DIR, snapshot_root)
+                             TOPIC_CACHE_DIR, snapshot_root)
 
 # The `% Field : value` lines inside <pre class="inf">. Values run to EOL and a
 # few carry embedded HTML (Indexextra holds <a> links), so this keeps the raw
@@ -366,15 +366,16 @@ def parse_page(path: Path, location: str) -> dict:
 
 
 def listing_slugs() -> set[str]:
-    """The 87 `/sanskrit/<slug>/` listing names, from the cached listing pages.
+    """The `/sanskrit/<slug>/` topic names, from the cached listing pages.
 
-    Reads LISTING_CACHE_DIR from config. It used to hardcode
+    Reads TOPIC_CACHE_DIR from config. It used to hardcode
     `data/listing_cache`, a directory that has never existed -- the pages live
-    in `data/metadata_cache/listings` -- so this silently returned an empty set
+    in `data/metadata_cache/topics` -- so this silently returned an empty set
     and every parse ran with categories unnormalized, warning as it went.
     """
     return {p.stem.removeprefix("sanskrit_")
-            for p in LISTING_CACHE_DIR.glob("sanskrit_*.html")}
+            for p in TOPIC_CACHE_DIR.glob("sanskrit_*.html")
+            if not is_other_language(p)}
 
 
 def canonical_spellings(records: list[dict], slugs: set[str]) -> dict[str, str]:
@@ -507,16 +508,17 @@ def report(records: list[dict]) -> None:
     print(f"categories:     {len(cats)} concepts, "
           f"{sum(cats.values())} assignments")
 
-    # How many of those concepts name a real listing page. Both figures move if
-    # the site changes its vocabulary, so they are worth seeing on every parse.
-    # Expect a shortfall of exactly 2, from two different causes -- both a
-    # consequence of ALIASES merging spellings the site keeps as separate topic
-    # pages (see pipeline/categories.py):
-    #   1. `vishhnu` and `vishnu` are both slugs, but key to the same concept,
-    #      so 87 slugs yield only 86 distinct keys.
-    #   2. no concept keys to `gita`: the raw spellings are `gItA`/`giitaa`,
-    #      which fold to `giitaa`, so that slug is left unmatched.
-    EXPECTED_UNFOLDED_SHORTFALL = 2
+    # How many of those concepts name a real topic page, and which topic pages
+    # no tag reaches. Both move whenever the site changes its vocabulary, so
+    # they are printed on every parse rather than checked against a constant:
+    # the old "expect a shortfall of exactly 2" stopped meaning anything when
+    # the site's 2026-12 renaming took the topic list from 87 to 305.
+    #
+    # An unmatched slug is EITHER a topic no document is tagged with yet (four
+    # on the 2026-11 cache: dakshinamurti, kalikapuranam, kapilapuranam,
+    # padmottarapuranam) OR a new spelling `categories.ALIASES` should map a
+    # tag to -- read the list after every renaming. Two slugs sharing a key is
+    # expected only for a page the site serves twice (`purana`/`puranam`).
     slugs = listing_slugs()
     if slugs:
         key = build_category_key(slugs)
@@ -524,11 +526,14 @@ def report(records: list[dict]) -> None:
         browsable = concepts & {key(s) for s in slugs}
         print(f"  browsable:    {len(browsable)} name a topic page, "
               f"{len(concepts) - len(browsable)} name nothing")
-        shortfall = len(slugs) - len(browsable)
-        if shortfall != EXPECTED_UNFOLDED_SHORTFALL:
-            print(f"  WARNING: {len(slugs)} topic pages but only "
-                  f"{len(browsable)} matched (shortfall {shortfall}, expected "
-                  f"{EXPECTED_UNFOLDED_SHORTFALL}) -- check the normalizer guard.")
+        unmatched = sorted(s for s in slugs if key(s) not in concepts)
+        if unmatched:
+            print(f"  topic pages no tag reaches ({len(unmatched)}): "
+                  f"{', '.join(unmatched)}")
+        shared = Counter(key(s) for s in slugs)
+        doubled = sorted(s for s in slugs if shared[key(s)] > 1)
+        if doubled:
+            print(f"  slugs sharing one concept: {', '.join(doubled)}")
     for field in ("has_inf", "title_deva", "author", "texttype", "proofread_by"):
         filled = sum(1 for r in records if r[field])
         print(f"  {field + ':':18}{filled}/{total}")

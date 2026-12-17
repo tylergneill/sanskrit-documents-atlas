@@ -1,8 +1,5 @@
 # snapshot drift
 
-Evidence behind the Phase-2 comparison items in `scratch/todo.md` — the
-Feb-2025-vs-live diff, and the 19 delinked documents.
-
 The atlas is built from a Feb-2025 scrape. This note tracks how far
 sanskritdocuments.org has moved since, measured two ways: a **catalogue diff**
 (what documents exist) and a **metadata diff** (how existing documents changed).
@@ -41,8 +38,13 @@ misc/general +115, deities_misc +107 — with the rest in the low tens.
 
 Of the 20 no longer linked, one is a case-only rename
 (`svarNAkarShaNabhairavastotraM` → `...stotram`), leaving **19 genuinely
-delinked**. Whether those pages still resolve is untested; they may be
-unpublished, merged, or simply dropped from their listing.
+delinked**. Against the November 2026 catalogue it is 20, each requested
+once: 17 now 404 and 3 are still served with no listing. About 7 moved to
+another folder, about 6 were renamed (mostly spelling fixes), and about 6
+were removed outright. Two of the moves and one rename still serve the old
+copy too. A move or rename also erases the document's change-log history, so
+the dating doesn't follow it to the new name, which is one more reason the
+2020 snapshot and the Feb-2025 inventory stay useful as dating inputs.
 
 ### The snapshot was already incomplete in Feb 2025
 
@@ -50,6 +52,13 @@ Cross-checking the listings against what is on disk (offline, no requests)
 found **43 documents that the Feb-2025 listings linked but the scrape never
 saved**. Only 25 of those appear in the scrape's own `dl_errors.txt`; the other
 **18 failed silently** — never downloaded, never logged.
+
+The scrape's own failure list was 61 documents; `dl_errors.txt` did not
+survive the consolidation. 30 can be rebuilt from the scrape's listing pages,
+and rechecked in November 2026: 6 are in the corpus, 18 still 404 (among the
+dead links the audit reports), and 6 are on no listing. So those failures were
+nearly all dead links upstream, not scrape errors. The other 31 are
+unrecoverable.
 
 So 8547 was never the true Feb-2025 total: the site indexed ~8590 then. This is
 worth remembering whenever the snapshot is treated as a complete baseline.
@@ -85,7 +94,7 @@ occur.
 
 Not per-document churn: one policy applied site-wide, which will diff on nearly
 every document naming a proofreader (7447 of 8547). Left alone it drowns the
-real signal — hence the normalization item in `scratch/todo.md`.
+real signal, so any diff of that field must normalize it first.
 
 ### 3. Orthographic normalization
 
