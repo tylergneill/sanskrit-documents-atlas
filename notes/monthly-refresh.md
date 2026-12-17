@@ -106,15 +106,18 @@ admin. A dropped page is sorted by what its one request answered:
 - **Served-HTML changes**, like November 2026's Cloudflare email
   obfuscation. If many unlogged control documents "change", diff one before
   believing it.
-- **A link with the folder in the wrong case looks like a rename.** The
-  server is case-sensitive about documents but 301-redirects folder pages
-  (`/doc_devI/` → `/doc_devii/`). So when a topic page links
-  `doc_devI/<stem>.html` and no folder page lists the document, the plan
-  pairs a `new` that 404s with a `dropped` that is still served at the old
-  address. The document hasn't moved; the link is broken. `--refresh` then
-  moves the only good copy out of the cache, and the atlas loses it. Before
-  deleting `fulltext_previous/`, check every `dropped` against the `new`
-  rows that 404'd, case-folded by folder.
+- **A link into a folder that doesn't exist looks like a rename.** Topic
+  pages sometimes link `doc_devI/<stem>.html` or `doc_upaniShat/<stem>.html`.
+  Those folders don't exist on the site, so the links 404, while the pages
+  are still served under `doc_devii/` and `doc_upanishhat/`. Read naively,
+  that is a `new` that 404s plus a `dropped`, and the refresh would move the
+  only good copy out of the cache. `plan_refresh.resolve_phantom_folders`
+  maps such a link onto the cached document when the folder holds nothing
+  in the cache and the exact stem matches exactly one cached document. A
+  real move goes to a real folder and is left alone. The catalogue keeps
+  the broken spelling, so the audit still reports it as "listed but not
+  served". Still, before deleting `fulltext_previous/`, check any `dropped`
+  against the `new` rows that 404'd.
 - **Case-collision twins.** `fetch_text` gives the 17 case-folded pairs a
   `~<hash>` suffix on disk. `plan_refresh` strips it, as `parse_snapshot`
   does. Without that, every pair reads as a `dropped` plus a `new`.

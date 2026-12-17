@@ -81,7 +81,7 @@ nobody runs.
         existed in November, among them). Find out whether they were renamed
         or retired before writing the finding.
 - [ ] **Five documents were wrongly dropped in the December 2026 refresh.**
-      Topic pages now link them under the folder in the wrong case
+      Topic pages now link them under folders that don't exist
       (`doc_devI/`, `doc_upaniShat/`), and those addresses 404. The old
       addresses still serve them, and no folder page lists them. The
       documents are `doc_devii/durgAstotram7`,
@@ -89,10 +89,9 @@ nobody runs.
       `doc_upanishhat/IshAvAsyopanishadshAnkarabhAShya` and
       `doc_upanishhat/kenopaniShadshAnkarabhAShya`. They have been moved
       back into the cache and rebuilt (2026-12-17). The audit already counts
-      their broken links under "listed but not served". Still to do: teach
-      `plan_refresh` to resolve a folder by case before calling a document
-      `new` or `dropped`, or the next refresh drops them again; and report
-      the broken links (on `devi`, `pushpashrivatsan`, `bhashya`, `dashamahavidya` and
+      their broken links under "listed but not served". `plan_refresh` now resolves
+      such links (`resolve_phantom_folders`), so the next refresh keeps them.
+      Still to do: report the broken links (on `devi`, `pushpashrivatsan`, `bhashya`, `dashamahavidya` and
       `lakshmi`) to the site admin. See `../monthly-refresh.md`.
 - [ ] **Review the December 2026 refresh.** Diff `data/fulltext_previous/`
       against the new pages (content block only), sort the dropped pages, list

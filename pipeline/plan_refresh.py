@@ -145,6 +145,37 @@ def folder_doc_ids(locations: Path, catalogue: Path) -> tuple[set[str], list[str
     return found, stale
 
 
+def resolve_phantom_folders(listed: set[str], cached: set[str]) -> set[str]:
+    """Map a link into a folder that does not exist onto the cached document.
+
+    Topic pages sometimes link a document under a folder name the site has no
+    such directory for: `doc_devI/<stem>.html` for a page served at
+    `doc_devii/<stem>.html`, `doc_upaniShat/` for `doc_upanishhat/`. The link
+    404s while the page is still served. Unresolved, that reads as a `new`
+    that 404s plus a `dropped`, and the refresh moves the only good copy out
+    of the cache (five documents, 2026-12-16).
+
+    So a listed doc_id whose folder holds nothing in the cache, and whose
+    exact stem matches exactly one cached document, is taken to be that
+    document. A real move goes to a real folder, so it is not touched and
+    still plans as `new` plus `dropped`. The catalogue keeps the site's
+    spelling, so the audit still reports the broken link as "listed but not
+    served".
+    """
+    folders = {d.partition("/")[0] for d in cached}
+    by_stem: dict[str, list[str]] = {}
+    for d in cached:
+        by_stem.setdefault(d.partition("/")[2], []).append(d)
+    resolved = set()
+    for d in listed:
+        folder, _, stem = d.partition("/")
+        matches = by_stem.get(stem, [])
+        if folder not in folders and len(matches) == 1:
+            d = matches[0]
+        resolved.add(d)
+    return resolved
+
+
 def last_fetch_date(path: Path) -> datetime.date:
     """The newest `fetched_at` in the fetch journal, as a date."""
     newest = ""
@@ -224,7 +255,7 @@ def main() -> None:
     cached = cached_doc_ids(args.cache)
     catalogued = catalogue_doc_ids(args.catalogue)
     in_folders, stale = folder_doc_ids(args.locations, args.catalogue)
-    listed = catalogued | in_folders
+    listed = resolve_phantom_folders(catalogued | in_folders, cached)
     last = last_fetch_date(args.fetch_log)
     cutoff = last - datetime.timedelta(days=args.overlap_days)
     resolved, unresolved = logged_since(args.events, cutoff, cached | listed)
