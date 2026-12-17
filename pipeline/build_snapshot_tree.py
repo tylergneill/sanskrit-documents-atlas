@@ -10,7 +10,7 @@ the snapshot's inventory.
 `docs/app.js` consumes, and which file the frontend receives is a *serve-time*
 choice (`make serve-snapshot`), never a build-time one. The two corpora differ:
 
-    build            9756 documents, our 2026-08 fetch
+    build            our latest fetch (refreshed monthly)
     snapshot-tree    8547 documents, an earlier Feb-2025 scrape
 
 The snapshot is smaller and older. Its one remaining use is as a dating
