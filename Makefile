@@ -113,7 +113,7 @@ rebuild:
 # change-log cutoff is the newest fetch in the journal, and any other
 # `fetch-text` in between moves it forward (2026-12-16). Sequential sub-makes,
 # not prerequisites, so `-j` cannot reorder them. Not included: `make data` in
-# sagara-sangama, and the review of data/fulltext_previous/ (todo.md).
+# sagara-sangama, and the review of data/fulltext_previous/ (notes/monthly-refresh.md).
 monthly:
 	$(MAKE) fetch-metadata
 	$(MAKE) fetch-whatisnew ARGS="--main-only"

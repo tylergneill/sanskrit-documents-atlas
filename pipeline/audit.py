@@ -658,8 +658,8 @@ def find_unlisted_documents(documents, listings):
 #
 #   ours, not the site's   `source_url` and `itxtitle` are derived rather than
 #                          catalogued, and `sublocation` is upstream noise that
-#                          merely repeats the location (see the 2026-08-24
-#                          entry in `notes/scratch/todo.md`). Publishing
+#                          merely repeats the location (see
+#                          `build_tree.build_by_location`). Publishing
 #                          coverage for these would describe our parser.
 #   boilerplate            `Site access` is one site URL on all 9,756 documents
 #                          (two spellings, http and https) and `Send

@@ -14,6 +14,6 @@ where one contradicts the pipeline, the pipeline is right.
 
 | File | Status |
 | --- | --- |
-| `todo.md` | live — the backlog spine. Every open item lives here; the top-level `notes/*.md` are the evidence behind them, not separate lists. |
-| `whatisnew.md` | tested 2026-11-16 against the Aug → Nov fetch diff. Dating built (v0.2.0); the monthly partial refresh is decided (2026-12-09), its plan step built. Credits on the About page are on hold. |
+| `todo.md` | live — the backlog spine, open items only. Finished items are deleted once anything worth keeping is in the code, a top-level note or `CLAUDE.md`; it is not a record of what was done. |
+| `whatisnew.md` | tested 2026-11-16 against the Aug → Nov fetch diff. Dating built (v0.2.0); the monthly partial refresh is built and now described in `../monthly-refresh.md`. Kept for the test's evidence and the About page credits, which are on hold. |
 | `category-groups-tentative.md` | rejected 2026-08-12 — the filter ships with plain tags; grouping them by type was tried and abandoned. `CLAUDE.md` cites this as the record of why. |

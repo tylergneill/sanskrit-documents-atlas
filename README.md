@@ -56,7 +56,7 @@ which runs, in this order:
                                               # deltas, About page, extract-text
 
 Then, by hand: `make data` in sagara-sangama; the review of
-`data/fulltext_previous/` (see `notes/scratch/todo.md`), after which that
+`data/fulltext_previous/` (see `notes/monthly-refresh.md`), after which that
 folder is deleted; commit `docs/`; sync `data/` to PARABOX.
 
 `plan-refresh` reads whatever those three left on disk, so run alone it plans

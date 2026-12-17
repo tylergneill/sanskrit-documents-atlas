@@ -119,7 +119,7 @@ renaming on one side alone fails the run.
 
 **Both branches are flat.** `Location` was briefly subdivided by `Sublocation`,
 but that field just repeats the location for ~99% of documents and every value
-that differed was upstream noise — see the 2026-08-24 entry in `notes/scratch/todo.md`.
+that differed was upstream noise — see the docstring of `build_tree.build_by_location`.
 Because nothing nests, the sidebar has no disclosure column at all; restoring
 depth to either branch means restoring the arrow in `renderSidebarNode`.
 
