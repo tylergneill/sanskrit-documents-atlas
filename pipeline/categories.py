@@ -195,6 +195,10 @@ ALIASES = {
     # docs are on /sanskrit/bhagavatapuranam/.
     "devibhagavatam": "devibhagavatapuranam",
     "devIbhAgavata": "devibhagavatapuranam",
+    # The same name again, as tagged on four of the Devi Bhagavata's own
+    # chapter files (doc_purana/devIbhAgavatam00, 05, 07, 10), which the
+    # topic page does not list.
+    "devIbhAgavatam": "devibhagavatapuranam",
     "shrimadbhagavatam": "bhagavatapuranam",
     # Single-document variants whose one document the site lists on the
     # slug's page: `ShaTka` on /sanskrit/shatkam/, `AgneyapurANa` (the Agni
