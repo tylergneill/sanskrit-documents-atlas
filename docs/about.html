@@ -104,41 +104,39 @@
           Visitors to sanskritdocuments.org are encouraged to browse the site's in-house collection
           via three main navigation menus:
           वर्ग ("by category"), देव ("by deity"), and मुख्य ग्रन्थ ("Major Sanskrit Works").
-          The <a href="https://sanskritdocuments.org/sitemap/" target="_blank">sitemap</a>
-          provides an overview of these menus and their nesting structure.
-           Since December 2026, a second overview page,
-          <a href="https://sanskritdocuments.org/sanskrit/" target="_blank">/sanskrit/</a>,
-          also lists the pages these menus link to (see below).
-          One might expect that these menu items link to the folder listings mentioned above,
-          but this is not the case.
+          Besides these menus, the site has two overview pages:
+          the older <a href="https://sanskritdocuments.org/sitemap/" target="_blank">sitemap</a>
+          and <a href="https://sanskritdocuments.org/sanskrit/" target="_blank">/sanskrit/</a>.
+          Until November 2026, /sanskrit/ named its categories only as plain text
+          (<a href="https://web.archive.org/web/20261110035243/https://sanskritdocuments.org/sanskrit/" target="_blank">archived copy</a>);
+          since December 2026, each category name links to a page of its own
+          (<a href="https://web.archive.org/web/20261214045037/https://sanskritdocuments.org/sanskrit/" target="_blank">archived copy</a>).
+          One might expect the links on these menus and overview pages to lead to the folder listings mentioned above,
+          but they don't.
         </p>
 
         <h3 id="topics">Topics</h3>
         <p>
-          The intermediate structure between folders and menus —
-          the pages that menus and sitemaps actually link to —
+          The intermediate structure between underlying folders and top-level navigation elements —
+          the pages that menus and overview pages actually link to —
           is topics.
           In short:
         </p>
         <p class="callout">
           Documents live in folders,
           topic pages provide cross-cutting views of thematically related documents,
-          and menus and sitemaps provide cross-cutting views of topic pages.
+          and menus and overview pages provide cross-cutting views of topic pages.
         </p>
         <p>
           Topic page URLs look like <code>/sanskrit/*/</code>,
           for example, <a href="https://sanskritdocuments.org/sanskrit/mantra/" target="_blank">/sanskrit/mantra/</a>.
           Exactly like folder pages, they begin with a list of items
           and often end with a freeform block of additional links and information.
-          The page <a href="https://sanskritdocuments.org/sanskrit/" target="_blank">/sanskrit/</a>
-          itself lists every topic page with its number of documents.
-          Since December 2026, it is the overview the site keeps current;
-          the sitemap still links some topics under old names that no longer exist.
         </p>
         <p>
-          There are <span data-stat="topic_pages">285</span> such topics (plus
-          <span data-stat="topic_pages_suppressed">1</span> redundant ones;
-          see <a href="#data-quality">Data Quality</a> below).
+          There are <span data-stat="topic_pages">283</span> such topics (not counting
+          <span data-stat="topic_pages_suppressed">1</span> that duplicate another page;
+          see Data Quality below).
           <span data-stat="folders_nonmisc">13</span> of these share their name with a folder —
           the non-<code>z_misc_*</code> ones with a simple genre or deity name —
           for example, /sanskrit/devii and /doc_devii/.
@@ -146,25 +144,6 @@
           listed on the corresponding location page, plus more from other locations.
           More generally speaking, topics link freely across any number of locations,
           from one to <span data-stat="max_topic_folders">16</span>.
-        </p>
-        <p>
-          In December 2026 the site renamed several of its topic pages,
-          mostly to drop its doubled-letter spellings:
-          <code>devii</code> → <code>devi</code>,
-          <code>gurudev</code> → <code>gurudeva</code>,
-          <code>hanumaana</code> → <code>hanumana</code>,
-          <code>raama</code> → <code>rama</code>,
-          <code>subhaashita</code> → <code>subhashita</code>,
-          <code>upanishhat</code> → <code>upanishat</code>,
-          <code>venkateshwara</code> → <code>venkateshvara</code>,
-          <code>adhyatmaramayana</code> → <code>adhyatmaramayanam</code>, and
-          <code>pancharatna</code> → <code>pancharatnam</code>.
-          The two redundant pages, <code>giitaa</code> and <code>vishhnu</code>,
-          were retired in favor of <code>gita</code> and <code>vishnu</code>.
-          Most old addresses redirect to the new ones,
-          but <code>adhyatmaramayana</code>, <code>gurudev</code>, <code>pancharatna</code>,
-          <code>subhaashita</code> and <code>venkateshwara</code> do not,
-          so links to those from elsewhere now lead nowhere.
         </p>
 
         <!-- TOPIC_FOLDERS:START -- generated by `python -m pipeline.audit --update-about`; do not hand-edit between these markers -->
@@ -486,13 +465,13 @@
           Each document also carries a comma-separated <code>Category</code> line
           in the metadata block at the foot of its page, with
           <span data-stat="mean_categories">2.89</span> values on average.
-          There are <span data-stat="raw_spellings">378</span> total distinct values across all documents.
+          There are <span data-stat="raw_spellings">363</span> total distinct values across all documents.
           It is tempting to read this as yet another load-bearing site structure.
           <strong>It is not.</strong> These categories are plain text at the bottom of a document.
         </p>
         <p>
           After spelling normalization (see <a>below</a>),
-          <strong><span data-stat="categories_unique">324</span></strong> unique categories remain.
+          <strong><span data-stat="categories_unique">304</span></strong> unique categories remain.
           Virtually any concept is fair game:
           genres like <code>stuti</code> or <code>nAmAvalI</code>;
           persons like <code>shrIdharasvAmI</code> or <code>vAsudevAnanda-sarasvatI</code> (authors),
@@ -502,18 +481,17 @@
         </p>
         <p>
           Similar to how <strong><span data-stat="folders_nonmisc">13</span></strong> topics share a name with a folder,
-          <strong><span data-stat="categories_matching_a_topic">281</span></strong> categories shadow a topic;
+          <strong><span data-stat="categories_matching_a_topic">279</span></strong> categories shadow a topic;
           as one might expect, nearly all the documents linked from a given topic carry the corresponding category value.
-          Most of these were plain-text tags until December 2026,
-          when the site gave them topic pages of their own,
-          often under a new spelling
-          (<code>shivarahasya</code> became
-          <a href="https://sanskritdocuments.org/sanskrit/shivarahasyam/" target="_blank">/sanskrit/shivarahasyam/</a>).
-          The remaining <strong><span data-stat="categories_not_matching_a_topic">43</span></strong> categories
+          Until December 2026, only 85 categories had a topic page; the other 237 could be thought of as proto-topics.
+          That month the site promoted most of them, often under a new spelling:
+          <code>shivarahasya</code>, then the most common proto-topic at 785 documents, became
+          <a href="https://sanskritdocuments.org/sanskrit/shivarahasyam/" target="_blank">/sanskrit/shivarahasyam/</a>.
+          The remaining <strong><span data-stat="categories_not_matching_a_topic">25</span></strong> categories
           still have no topic page.
           The most common of them,
-          <code><span data-stat="category_not_matching_a_topic_top_name">pancharatna</span></code>,
-          tags no fewer than <span data-stat="category_not_matching_a_topic_top_count">56</span> documents.
+          <code><span data-stat="category_not_matching_a_topic_top_name">hindi</span></code>,
+          tags <span data-stat="category_not_matching_a_topic_top_count">18</span> documents.
         </p>
 
         <h3 id="metadata-fields">Metadata Fields</h3>
@@ -660,8 +638,8 @@
           There are five steps:
         </p>
         <ol>
-          <li>Fetch <strong>1</strong> topic list, <code>/sanskrit/</code>, and parse for <span data-stat="topic_pages_published">286</span> topic pages.</li>
-          <li>Fetch <span data-stat="topic_pages_published">286</span> topic pages and parse for <span data-stat="catalogue">9,977</span> document pages (and from their paths, <span data-stat="folders">21</span> folder pages)</li>
+          <li>Fetch <strong>1</strong> topic list, <code>/sanskrit/</code>, and parse for <span data-stat="topic_pages_published">284</span> topic pages.</li>
+          <li>Fetch <span data-stat="topic_pages_published">284</span> topic pages and parse for <span data-stat="catalogue">9,977</span> document pages (and from their paths, <span data-stat="folders">21</span> folder pages)</li>
           <li>Fetch <span data-stat="folders">21</span> folder pages (for audit/corroboration purposes only).</li>
           <li>Fetch <span data-stat="catalogue">9,977</span> document pages.</li>
           <li>Fetch the site's change log, <a href="https://sanskritdocuments.org/whatisnew" target="_blank"><code>whatisnew</code></a>, and its yearly archive pages.
@@ -739,10 +717,14 @@
         </p>
         <ul style="list-style: none; padding-left: 0;">
           <li class="audit-item"><details>
-            <summary class="audit-summary"><span>Topic pages the site duplicates (1 pages)</span></summary>
-          <p style="margin-left: 1.6em;">The site publishes these as separate topic pages, but each says nothing its counterpart does not. The tree shows the one named second; these names reach it too.</p>
+            <summary class="audit-summary"><span>Topic pages that largely repeat another (5 pairs)</span></summary>
+          <p style="margin-left: 1.6em;">Pairs of topic pages where every document on the first is also on the second, and the first holds at least 90% as many. Where the heading matches too, the two are one page at two addresses, and the tree shows it once. Otherwise both are real topics (an author and his one collection, say), and the tree shows both.</p>
           <ul style="margin-left: 1.6em;">
-            <li><a href="https://sanskritdocuments.org/sanskrit/purana/" target="_blank" rel="noopener"><code>purana</code></a> — same page (same heading and documents) as <a href="https://sanskritdocuments.org/sanskrit/puranam/" target="_blank" rel="noopener"><code>puranam</code></a></li>
+            <li><a href="https://sanskritdocuments.org/sanskrit/purana/" target="_blank" rel="noopener"><code>purana</code></a> — 100%: the same page as <a href="https://sanskritdocuments.org/sanskrit/puranam/" target="_blank" rel="noopener"><code>puranam</code></a> (same heading and documents); the tree shows only <a href="https://sanskritdocuments.org/sanskrit/puranam/" target="_blank" rel="noopener"><code>puranam</code></a></li>
+            <li><a href="https://sanskritdocuments.org/sanskrit/raghunathadasagosvamin/" target="_blank" rel="noopener"><code>raghunathadasagosvamin</code></a> — 100%: all 28 of its documents are among the 28 on <a href="https://sanskritdocuments.org/sanskrit/stavavali/" target="_blank" rel="noopener"><code>stavavali</code></a></li>
+            <li><a href="https://sanskritdocuments.org/sanskrit/stavamala/" target="_blank" rel="noopener"><code>stavamala</code></a> — 97%: all 45 of its documents are among the 46 on <a href="https://sanskritdocuments.org/sanskrit/rupagosvamin/" target="_blank" rel="noopener"><code>rupagosvamin</code></a></li>
+            <li><a href="https://sanskritdocuments.org/sanskrit/stavamritalahari/" target="_blank" rel="noopener"><code>stavamritalahari</code></a> — 96%: all 25 of its documents are among the 26 on <a href="https://sanskritdocuments.org/sanskrit/vishvanathachakravartin/" target="_blank" rel="noopener"><code>vishvanathachakravartin</code></a></li>
+            <li><a href="https://sanskritdocuments.org/sanskrit/jyotisha/" target="_blank" rel="noopener"><code>jyotisha</code></a> — 92%: all 26 of its documents are among the 28 on <a href="https://sanskritdocuments.org/sanskrit/sociology_astrology/" target="_blank" rel="noopener"><code>sociology_astrology</code></a></li>
           </ul>
           </details></li>
           <li class="audit-item"><details>
